@@ -1,22 +1,497 @@
-import React,{useState}from'react';
-import{Home,ArrowLeftRight,Receipt,Wallet,User, Bell,Eye,EyeOff,ChevronRight,RefreshCw,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,Copy,Clock3,Check,Plus,ArrowUpRight,ArrowDownLeft,Settings as SettingsIcon,Shield,MessageCircle,Filter,Search,MoreHorizontal}from'lucide-react';
-type Tab='Главная'|'P2P'|'Сделки'|'Кошелёк'|'Профиль';
-const offers=[{name:'Trader_77',rate:'97%',deals:'641 сделка',price:'94,35',limits:'3 150–60 000 ₽',available:'1 250 USDT',kind:'buy'},{name:'Алексей К.',rate:'98%',deals:'412 сделок',price:'95,40',limits:'3 187–90 000 ₽',available:'2 100 USDT',kind:'buy'},{name:'Мария В.',rate:'100%',deals:'87 сделок',price:'95,56',limits:'3 190–100 000 ₽',available:'950 USDT',kind:'buy'}];
-const transactions=[['✓','Завершение сделки','Резерв сделки · 22.12 15:34','+500 ₽','green'],['♙','Резерв в сделке','D1110 · 22.12 15:34','−5,16 USDT',''],['✓','Завершение сделки','Резерв сделки · 22.12 15:16','+5,29 USDT','green'],['♙','Резерв в сделке','D1105 · 22.12 15:16','−500 ₽',''],['＋','Демо-начисление','Система · 22.12 15:17','+100 TON','green'],['＋','Демо-начисление','Система · 22.12 15:17','+0,01 BTC','green']];
-function App(){const[tab,setTab]=useState<Tab>('Главная'),[hidden,setHidden]=useState(false),[mode,setMode]=useState<'Купить'|'Продать'>('Купить'),[asset,setAsset]=useState('USDT'),[screen,setScreen]=useState(''),[selected,setSelected]=useState(offers[0]),[amount,setAmount]=useState('500'),[dealState,setDealState]=useState('Ждём вторую сторону'),[filter,setFilter]=useState(false),[period,setPeriod]=useState('1Д');
-const nav=[['Главная',Home],['P2P',ArrowLeftRight],['Сделки',Receipt],['Кошелёк',Wallet],['Профиль',User]] as const;
-const go=(s:string)=>setScreen(s);const back=()=>setScreen('');
-const balance=hidden?'••••••': '188 762,35 ₽';
-const Header=({title,backButton=true}:{title:string,backButton?:boolean})=><header className="top"><div className="top-left">{backButton&&<button className="round" onClick={back}><ArrowLeft size={19}/></button>}<span>{title}</span></div><button className="round"><MoreHorizontal size={21}/></button></header>;
-const Nav=()=> <nav className="bottom">{nav.map(([n,I])=><button key={n} className={tab===n?'active':''} onClick={()=>{setTab(n);back()}}><I size={20}/><span>{n}</span></button>)}</nav>;
-const AssetCard=({name='USDT',value='250,13',rub='23 762,35',color='mint'}:{name?:string,value?:string,rub?:string,color?:string})=><div className={'asset-hero '+color}><div className="asset-title">{name}<span>•••</span></div><div className="asset-value">{hidden?'••••':value} <small>{name}</small></div><div className="asset-rub">≈ {hidden?'••••':rub} ₽</div><div className="asset-owner">V A D I M</div></div>;
-const Transactions=()=> <section className="list">{transactions.map((t,i)=><div className="transaction" key={i}><div className="tx-icon">{t[0]}</div><div className="tx-info"><b>{t[1]}</b><small>{t[2]}</small></div><strong className={t[4]}>{t[3]}</strong></div>)}</section>;
-const HomePage=()=> <><div className="home-chart"><div className="chart-head"><div className="tiny">Баланс · Все активы</div><button onClick={()=>setHidden(!hidden)}>{hidden?<EyeOff/>:<Eye/>}</button></div><div className="profit">{hidden?'••••':'+12,29 ₽'}</div><div className="profit-sub">+0,01% (↑ 12,29 ₽)</div><svg viewBox="0 0 340 120" preserveAspectRatio="none" className="linechart"><defs><linearGradient id="fill" x1="0" x2="0" y1="0" y2="1"><stop stopColor="#79efcf" stopOpacity=".42"/><stop offset="1" stopColor="#79efcf" stopOpacity="0"/></linearGradient></defs><path d="M0 104 C38 98 50 91 78 94 S125 76 150 82 S202 66 225 69 S270 42 292 44 S320 20 340 17 L340 120 L0 120Z" fill="url(#fill)"/><path d="M0 104 C38 98 50 91 78 94 S125 76 150 82 S202 66 225 69 S270 42 292 44 S320 20 340 17" fill="none" stroke="#75e8c8" strokeWidth="2"/></svg><div className="chart-actions"><button onClick={()=>{setTab('P2P');setMode('Купить')}}>↙ Купить</button><button onClick={()=>{setTab('P2P');setMode('Продать')}}>↗ Продать</button><button onClick={()=>go('Перевод')}>⇄ Перевод</button></div></div><div className="activity-label">Действие: <b>🟢 USDT → Продать</b>　🔵 USDC → Купить</div><div className="seg"><button className="chosen">Сделки</button><button onClick={()=>setTab('Сделки')}>Активные</button></div><div className="deal-row" onClick={()=>go('Детали сделки')}><div><b>D1110 · Продажа USDT</b><small>5,16 USDT за 500 ₽ · 22.12 15:34</small></div><span className="pill greenpill">Завершена</span></div><div className="deal-row" onClick={()=>go('Детали сделки')}><div><b>D1105 · Покупка USDT</b><small>5,29 USDT · 22.12 15:16</small></div><span className="pill greenpill">Завершена</span></div></>;
-const P2PPage=()=> <><div className="switch"><button className={mode==='Купить'?'sel':''} onClick={()=>setMode('Купить')}>Купить</button><button className={mode==='Продать'?'sel':''} onClick={()=>setMode('Продать')}>Продать</button></div><div className="toolbar"><button className="select" onClick={()=>setFilter(!filter)}>🟢 {asset}⌄</button><input value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Сумма"/><button className="round" onClick={()=>setAmount('500')}><RefreshCw size={17}/></button></div>{filter&&<div className="filter-panel">{['USDT','BTC','ETH','TON'].map(a=><button onClick={()=>{setAsset(a);setFilter(false)}}>{a}</button>)}</div>}<div className="offer-list">{offers.map(o=><div className="offer" key={o.name}><div className="offer-top"><b>{o.name}</b><small>{o.rate} · {o.deals}</small></div><div className="price">{o.price} ₽</div><div className="offer-meta">{o.limits}<br/>{o.available}</div><button className="white-btn" onClick={()=>{setSelected(o);go('Создание сделки')}}>{mode} {asset}</button></div>)}</div></>;
-const DealPage=()=> <><div className="deal-card"><div className="deal-meta"><span>Сделка D1110</span><span className="pill"> {dealState}</span></div><div className="timer">14:53</div><div className="kv"><span>Покупатель</span><b>Алексей К.</b><span>Продавец</span><b>Вы</b><span>Актив</span><b>5,16 USDT</b><span>Цена</span><b>96,79 ₽</b><span>Сумма</span><b>500 ₽</b><span>Комиссия</span><b>0 ₽</b></div><button className="white-btn" onClick={()=>setDealState('Вторая сторона подтвердила')}>Имитировать: вторая сторона подтвердила</button><button className="dark-btn" onClick={()=>setDealState('Спор открыт')}>Открыть спор</button></div><h3>Чат</h3><div className="empty-chat">Сообщений пока нет</div><div className="chat-input"><input placeholder="Сообщение..."/><button className="round"><ArrowUpRight/></button></div></>;
-const WalletPage=()=> <><AssetCard/><div className="wallet-actions"><button onClick={()=>go('Пополнить')}><ArrowDownToLine/>Пополнить</button><button onClick={()=>go('Вывести')}><ArrowUpFromLine/>Вывести</button><button onClick={()=>go('Перевод')}><ArrowLeftRight/>Перевод по ID</button></div><h3>История операций</h3><Transactions/></>;
-const ProfilePage=()=> <><div className="profile-card"><div className="avatar">V</div><h2>vadim</h2><p>ID аккаунта · 1024581</p><button className="dark-btn" onClick={()=>go('Настройки')}><SettingsIcon size={16}/> Настройки профиля</button></div><div className="menu-list">{[['Безопасность',Shield],['История операций',Receipt],['Уведомления',Bell],['Настройки',SettingsIcon]].map(([label,I]:any)=><button onClick={()=>go(label)}><I size={19}/>{label}<ChevronRight size={17}/></button>)}</div></>;
-const Detail=()=> <><div className="field-label">Сумма</div><div className="amount-field"><input value={amount} onChange={e=>setAmount(e.target.value)}/> ₽</div><div className="kv detail-kv"><span>Контрагент</span><b>{selected.name}</b><span>Курс</span><b>{selected.price} ₽</b><span>Лимиты</span><b>{selected.limits}</b><span>Получите</span><b>{(Number(amount||0)/Number(selected.price)).toFixed(2)} {asset}</b></div><button className="white-btn" onClick={()=>{setDealState('Ждём вторую сторону');setTab('Сделки');back()}}>Создать сделку</button></>;
-const Generic=()=> <><div className="generic-card"><h2>{screen}</h2><p>Демонстрационная операция P2P Demo</p><label>Сумма</label><input value={amount} onChange={e=>setAmount(e.target.value)}/><label>Получатель / адрес</label><input placeholder="Введите данные"/><button className="white-btn" onClick={()=>{back();setTab('Кошелёк')}}>Подтвердить</button></div></>;
-return <div className="app"><div className="status"><span>15:19</span><span>▮▮▮　◉　59</span></div>{screen?<><Header title={screen}/>{screen==='Детали сделки'?<DealPage/>:screen==='Создание сделки'?<Detail/>:<Generic/>}</>:<><header className="main-head"><div className="brand-avatar">V</div><button className="round"><Bell size={19}/><i/></button></header>{tab==='Главная'?<><div className="balance-card"><div className="muted">Общая стоимость активов <button onClick={()=>setHidden(!hidden)}>{hidden?<EyeOff/>:<Eye/>}</button></div><div className="balance">{balance}</div><div className="balance-bottom"><span>Доступно {hidden?'••••':'188 762,35 ₽'}</span><span>В сделках 0 ₽</span></div></div><h3>Активные сделки</h3><div className="no-deals">Активных сделок нет</div><HomePage/></>:tab==='P2P'?<><h2 className="page-title">P2P</h2><P2PPage/></>:tab==='Сделки'?<><h2 className="page-title">Сделки</h2><div className="seg"><button className="chosen">Все</button><button>Активные</button><button>Завершённые</button></div><div className="deal-row" onClick={()=>go('Детали сделки')}><b>D1110 · Продажа USDT</b><span className="pill greenpill">Завершена</span></div><div className="deal-row" onClick={()=>go('Детали сделки')}><b>D1105 · Покупка USDT</b><span className="pill greenpill">Завершена</span></div></>:tab==='Кошелёк'?<><h2 className="page-title">Кошелёк</h2><WalletPage/></>:<><h2 className="page-title">Профиль</h2><ProfilePage/></>}</>}<Nav/></div>}
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowDownLeft, ArrowDownToLine, ArrowLeft, ArrowLeftRight, ArrowRight, ArrowUpRight,
+  ArrowUpFromLine, Bell, Check, CheckCheck, ChevronDown, ChevronRight, CircleHelp,
+  Clock3, Copy, Eye, EyeOff, Filter, Gift, Headphones, Home, LockKeyhole, MessageCircle,
+  MoreHorizontal, Plus, Receipt, Search, Send, Settings, ShieldCheck, Sparkles, User,
+  Wallet, X, Zap,
+} from 'lucide-react';
+
+type Tab = 'Главная' | 'P2P' | 'Сделки' | 'Кошелёк' | 'Профиль';
+type Asset = 'USDT' | 'TON' | 'BTC' | 'RUB';
+type DealStatus = 'Ожидает подтверждения' | 'В процессе' | 'Завершена' | 'Отменена';
+type Activity = { id: string; title: string; subtitle: string; amount: number; asset: Asset; date: string; incoming: boolean };
+type Deal = { id: string; trader: string; side: 'Покупка' | 'Продажа'; asset: Asset; amount: number; rub: number; price: number; status: DealStatus; date: string; messages: string[] };
+type Store = { balances: Record<Asset, number>; activities: Activity[]; deals: Deal[]; username: string };
+type SuccessInfo = { title: string; subtitle: string; amount?: number; asset?: Asset; action: string; destination?: Tab; kind: 'transfer' | 'deal' | 'credit' | 'return' };
+
+const STORAGE_KEY = 'p2p-demo-live-v2';
+const assetOrder: Asset[] = ['USDT', 'TON', 'BTC', 'RUB'];
+const prices: Record<Asset, number> = { USDT: 94.35, TON: 325, BTC: 6_150_000, RUB: 1 };
+const initialStore: Store = {
+  username: 'vadim',
+  balances: { RUB: 188_762.35, USDT: 250.13, TON: 100, BTC: 0.01 },
+  activities: [
+    { id: 'tx-1', title: 'Перевод от системы', subtitle: 'Стартовый демо-баланс', amount: 188_762.35, asset: 'RUB', date: 'Сегодня, 12:40', incoming: true },
+    { id: 'tx-2', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 250.13, asset: 'USDT', date: 'Сегодня, 12:40', incoming: true },
+    { id: 'tx-3', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 100, asset: 'TON', date: 'Сегодня, 12:40', incoming: true },
+  ],
+  deals: [],
+};
+
+const offers = [
+  { name: 'Alex_Market', initials: 'A', rating: '99,8%', completed: 1248, price: 94.35, min: 1000, max: 60_000, available: 1250, color: 'violet' },
+  { name: 'MiraTrade', initials: 'M', rating: '99,5%', completed: 863, price: 94.7, min: 2000, max: 90_000, available: 2180, color: 'orange' },
+  { name: 'CryptoFox', initials: 'C', rating: '98,9%', completed: 412, price: 95.1, min: 500, max: 40_000, available: 760, color: 'blue' },
+  { name: 'denis_p2p', initials: 'D', rating: '100%', completed: 206, price: 95.25, min: 1500, max: 75_000, available: 940, color: 'green' },
+];
+
+const rub = (value: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
+const qty = (value: number, asset: Asset) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: asset === 'BTC' ? 6 : 2 }).format(value);
+const dateNow = () => new Intl.DateTimeFormat('ru-RU', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+const readStore = (): Store => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  if (!saved) return initialStore;
+  const parsed: unknown = JSON.parse(saved);
+  if (!parsed || typeof parsed !== 'object' || !('balances' in parsed) || !('activities' in parsed) || !('deals' in parsed)) {
+    throw new Error('Локальные данные демо повреждены. Очистите данные сайта в настройках браузера.');
+  }
+  return parsed as Store;
+};
+
+function SwipeToConfirm({ onConfirm, label }: { onConfirm: () => void; label: string }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [progress, setProgress] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const updatePosition = (clientX: number) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const bounds = track.getBoundingClientRect();
+    const max = Math.max(1, bounds.width - 54);
+    setProgress(Math.max(0, Math.min(1, (clientX - bounds.left - 27) / max)));
+  };
+  const finish = () => {
+    setDragging(false);
+    if (progress >= 0.82) {
+      setProgress(1);
+      onConfirm();
+    } else {
+      setProgress(0);
+    }
+  };
+  return (
+    <div
+      className={`swipe-control ${dragging ? 'dragging' : ''}`}
+      ref={trackRef}
+      role="slider"
+      aria-label={label}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={Math.round(progress * 100)}
+      aria-valuetext={progress >= 0.82 ? 'Готово к подтверждению' : 'Смахните вправо для подтверждения'}
+      tabIndex={0}
+      onKeyDown={(event) => {
+        if (event.key === 'ArrowRight') setProgress((value) => Math.min(1, value + 0.12));
+        if (event.key === 'ArrowLeft') setProgress((value) => Math.max(0, value - 0.12));
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onConfirm();
+        }
+      }}
+      onPointerDown={(event) => {
+        setDragging(true);
+        event.currentTarget.setPointerCapture(event.pointerId);
+        updatePosition(event.clientX);
+      }}
+      onPointerMove={(event) => { if (dragging || event.buttons === 1) updatePosition(event.clientX); }}
+      onPointerUp={finish}
+      onPointerCancel={() => { setDragging(false); setProgress(0); }}
+    >
+      <span className="swipe-track-fill" style={{ transform: `scaleX(${progress})` }} />
+      <span className="swipe-label">{progress >= 0.82 ? 'Отпустите, чтобы подтвердить' : label}</span>
+      <span className="swipe-arrows" aria-hidden="true"><ArrowRight size={17} /><ArrowRight size={17} /></span>
+      <span className="swipe-endpoint" aria-hidden="true" />
+      <span className="swipe-thumb" style={{ transform: `translateX(${progress * Math.max(0, (trackRef.current?.getBoundingClientRect().width ?? 0) - 54)}px)` }}><ArrowRight size={19} /></span>
+    </div>
+  );
+}
+
+function App() {
+  const [store, setStore] = useState<Store>(readStore);
+  const [tab, setTab] = useState<Tab>('Главная');
+  const [hidden, setHidden] = useState(false);
+  const [screen, setScreen] = useState('');
+  const [toast, setToast] = useState('');
+  const [mode, setMode] = useState<'Купить' | 'Продать'>('Купить');
+  const [asset, setAsset] = useState<Asset>('USDT');
+  const [filterOpen, setFilterOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [amount, setAmount] = useState('5000');
+  const [recipient, setRecipient] = useState('');
+  const [memo, setMemo] = useState('');
+  const [selectedOffer, setSelectedOffer] = useState(0);
+  const [selectedDeal, setSelectedDeal] = useState('');
+  const [chatText, setChatText] = useState('');
+  const [profileName, setProfileName] = useState(store.username);
+  const [dealFilter, setDealFilter] = useState<'Все' | 'Активные' | 'Завершённые'>('Все');
+  const [copied, setCopied] = useState(false);
+  const [success, setSuccess] = useState<SuccessInfo | null>(null);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (error) {
+      console.error('Не удалось сохранить демо-данные', error);
+      setToast('Не удалось сохранить изменения на устройстве');
+    }
+  }, [store]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = window.setTimeout(() => setToast(''), 2800);
+    return () => window.clearTimeout(timeout);
+  }, [toast]);
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [tab, screen]);
+
+  useEffect(() => {
+    if (tab === 'P2P' && asset === 'RUB') setAsset('USDT');
+  }, [asset, tab]);
+
+  const priceFor = (offer: (typeof offers)[number], item: Asset = asset) => offer.price * prices[item] / prices.USDT;
+  const totalRub = useMemo(() => assetOrder.reduce((sum, item) => sum + store.balances[item] * prices[item], 0), [store.balances]);
+  const activeDeals = store.deals.filter((deal) => deal.status === 'В процессе' || deal.status === 'Ожидает подтверждения');
+  const currentDeal = store.deals.find((deal) => deal.id === selectedDeal);
+  const setScreenWithAmount = (next: string) => { setAmount('5000'); setRecipient(''); setMemo(''); setScreen(next); };
+  const addActivity = (activity: Omit<Activity, 'id' | 'date'>) => {
+    setStore((current) => ({ ...current, activities: [{ ...activity, id: `tx-${Date.now()}`, date: `Сегодня, ${dateNow()}` }, ...current.activities] }));
+  };
+  const changeBalance = (item: Asset, delta: number) => setStore((current) => ({ ...current, balances: { ...current.balances, [item]: current.balances[item] + delta } }));
+  const finishScreen = (message: string) => { setScreen(''); setToast(message); };
+  const submitTransfer = () => {
+    const value = Number(amount);
+    if (!recipient.trim()) return setToast('Введите ID получателя');
+    if (!Number.isFinite(value) || value <= 0) return setToast('Укажите корректную сумму');
+    if (value > store.balances[asset]) return setToast(`Недостаточно ${asset} на балансе`);
+    changeBalance(asset, -value);
+    addActivity({ title: 'Внутренний перевод', subtitle: `Получатель · ${recipient.trim()}${memo.trim() ? ` · ${memo.trim()}` : ''}`, amount: value, asset, incoming: false });
+    setScreen('');
+    setSuccess({ title: 'Перевод выполнен', subtitle: `Получатель · ID ${recipient.trim()}`, amount: value, asset, action: 'Открыть кошелёк', destination: 'Кошелёк', kind: 'transfer' });
+  };
+  const reviewTransfer = () => {
+    const value = Number(amount);
+    if (!recipient.trim()) return setToast('Введите ID получателя');
+    if (!Number.isFinite(value) || value <= 0) return setToast('Укажите корректную сумму');
+    if (value > store.balances[asset]) return setToast(`Недостаточно ${asset} на балансе`);
+    setScreen('Проверка перевода');
+  };
+  const submitDemoCredit = () => {
+    const value = Number(amount);
+    if (!Number.isFinite(value) || value <= 0 || value > 1_000_000) return setToast('Введите сумму от 1 до 1 000 000');
+    changeBalance(asset, value);
+    addActivity({ title: 'Демо-пополнение', subtitle: 'Тестовое начисление внутри приложения', amount: value, asset, incoming: true });
+    setScreen('');
+    setSuccess({ title: 'Баланс пополнен', subtitle: 'Тестовое начисление добавлено', amount: value, asset, action: 'Открыть кошелёк', destination: 'Кошелёк', kind: 'credit' });
+  };
+  const createDeal = () => {
+    const value = Number(amount);
+    const offer = offers[selectedOffer];
+    if (!Number.isFinite(value) || value < offer.min || value > offer.max) return setToast(`Сумма должна быть от ${rub(offer.min)} до ${rub(offer.max)} ₽`);
+    const currentPrice = priceFor(offer);
+    const units = value / currentPrice;
+    if (mode === 'Продать' && units > store.balances[asset]) return setToast(`Недостаточно ${asset} для сделки`);
+    if (mode === 'Купить' && value > store.balances.RUB) return setToast('Недостаточно рублей во внутреннем балансе');
+    const deal: Deal = { id: `D${Math.floor(10000 + Math.random() * 89999)}`, trader: offer.name, side: mode === 'Купить' ? 'Покупка' : 'Продажа', asset, amount: units, rub: value, price: currentPrice, status: 'В процессе', date: `Сегодня, ${dateNow()}`, messages: ['Здравствуйте! Сделка создана. Общайтесь здесь — это демонстрационный чат.'] };
+    if (mode === 'Продать') {
+      changeBalance(asset, -units);
+      addActivity({ title: 'Резерв в P2P-сделке', subtitle: `${deal.id} · ${offer.name}`, amount: units, asset, incoming: false });
+    } else {
+      changeBalance('RUB', -value);
+      addActivity({ title: 'Резерв рублей в P2P-сделке', subtitle: `${deal.id} · ${offer.name}`, amount: value, asset: 'RUB', incoming: false });
+    }
+    setStore((current) => ({ ...current, deals: [deal, ...current.deals] }));
+    setSelectedDeal(deal.id);
+    setScreen('Сделка');
+  };
+  const completeDeal = (deal: Deal) => {
+    if (deal.side === 'Покупка') {
+      changeBalance(deal.asset, deal.amount);
+      addActivity({ title: 'Покупка по P2P', subtitle: `${deal.id} · ${deal.trader}`, amount: deal.amount, asset: deal.asset, incoming: true });
+    } else {
+      changeBalance('RUB', deal.rub);
+      addActivity({ title: 'Продажа по P2P', subtitle: `${deal.id} · ${deal.trader}`, amount: deal.rub, asset: 'RUB', incoming: true });
+    }
+    setStore((current) => ({ ...current, deals: current.deals.map((item) => item.id === deal.id ? { ...item, status: 'Завершена' } : item) }));
+    setSuccess({ title: 'Сделка завершена', subtitle: `${deal.id} · ${deal.trader}`, amount: deal.side === 'Покупка' ? deal.amount : deal.rub, asset: deal.side === 'Покупка' ? deal.asset : 'RUB', action: 'Вернуться к сделке', kind: 'deal' });
+  };
+  const cancelDeal = (deal: Deal) => {
+    if (deal.side === 'Покупка') {
+      changeBalance('RUB', deal.rub);
+      addActivity({ title: 'Возврат резерва сделки', subtitle: `${deal.id} · ${deal.trader}`, amount: deal.rub, asset: 'RUB', incoming: true });
+    } else {
+      changeBalance(deal.asset, deal.amount);
+      addActivity({ title: 'Возврат резерва сделки', subtitle: `${deal.id} · ${deal.trader}`, amount: deal.amount, asset: deal.asset, incoming: true });
+    }
+    setStore((current) => ({ ...current, deals: current.deals.map((item) => item.id === deal.id ? { ...item, status: 'Отменена' } : item) }));
+    setSuccess({ title: 'Сделка отменена', subtitle: `${deal.id} · резерв возвращён`, amount: deal.side === 'Покупка' ? deal.rub : deal.amount, asset: deal.side === 'Покупка' ? 'RUB' : deal.asset, action: 'Вернуться к сделке', kind: 'return' });
+  };
+  const sendMessage = () => {
+    if (!currentDeal || !chatText.trim()) return;
+    const text = chatText.trim();
+    setStore((current) => ({ ...current, deals: current.deals.map((item) => item.id === currentDeal.id ? { ...item, messages: [...item.messages, text] } : item) }));
+    setChatText('');
+  };
+  const copyId = async () => {
+    try {
+      await navigator.clipboard.writeText('1024581');
+      setCopied(true);
+      setToast('ID скопирован');
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setToast('Не удалось скопировать ID — 1024581');
+    }
+  };
+  const closeScreen = () => setScreen('');
+
+  const Nav = () => (
+    <nav className="bottom-nav" aria-label="Основная навигация">
+      {([
+        ['Главная', Home], ['P2P', ArrowLeftRight], ['Сделки', Receipt], ['Кошелёк', Wallet], ['Профиль', User],
+      ] as const).map(([name, Icon]) => (
+        <button key={name} className={`nav-item ${tab === name && !screen ? 'active' : ''}`} onClick={() => { setTab(name); closeScreen(); }}>
+          <span className="nav-icon"><Icon size={19} strokeWidth={1.9} />{name === 'Сделки' && activeDeals.length > 0 && <i className="nav-badge" />}</span>
+          <span>{name}</span>
+        </button>
+      ))}
+    </nav>
+  );
+
+  const Header = ({ title, back = true }: { title: string; back?: boolean }) => (
+    <header className="screen-header">
+      <button className="icon-button" aria-label="Назад" onClick={closeScreen}>{back ? <ArrowLeft size={20} /> : <span className="brand-mark">V</span>}</button>
+      <h1>{title}</h1>
+      <button className="icon-button" aria-label="Дополнительная информация" onClick={() => setToast('Все операции выполняются только в демо-режиме')}><MoreHorizontal size={21} /></button>
+    </header>
+  );
+
+  const AssetRow = ({ item }: { item: Asset }) => (
+    <button className="asset-row" onClick={() => { setAsset(item); setTab('Кошелёк'); closeScreen(); }}>
+      <span className={`coin-icon coin-${item.toLowerCase()}`}>{item === 'BTC' ? '₿' : item === 'TON' ? '◆' : item === 'RUB' ? '₽' : '₮'}</span>
+      <span className="asset-name"><b>{item === 'RUB' ? 'Рубли' : item}</b><small>{item === 'RUB' ? 'Внутренний баланс' : item === 'USDT' ? 'Tether · демо-токен' : item === 'TON' ? 'Toncoin · демо-токен' : 'Bitcoin · демо-токен'}</small></span>
+      <span className="asset-amount"><b>{hidden ? '••••' : qty(store.balances[item], item)}</b><small>{hidden ? '•••• ₽' : `≈ ${rub(store.balances[item] * prices[item])} ₽`}</small></span>
+      <ChevronRight size={17} className="muted-icon" />
+    </button>
+  );
+
+  const ActivityList = ({ limit }: { limit?: number }) => {
+    const list = limit ? store.activities.slice(0, limit) : store.activities;
+    if (!list.length) return <div className="empty-state"><span className="empty-icon"><Receipt size={21} /></span><b>Пока нет операций</b><small>Здесь появится история переводов и сделок</small></div>;
+    return <div className="activity-list">{list.map((item) => (
+      <div className="activity-row" key={item.id}>
+        <span className={`activity-icon ${item.incoming ? 'incoming' : ''}`}>{item.incoming ? <ArrowDownLeft size={17} /> : <ArrowUpRight size={17} />}</span>
+        <span className="activity-text"><b>{item.title}</b><small>{item.subtitle} · {item.date}</small></span>
+        <b className={`activity-amount ${item.incoming ? 'positive' : ''}`}>{item.incoming ? '+' : '−'}{qty(item.amount, item.asset)} <small>{item.asset}</small></b>
+      </div>
+    ))}</div>;
+  };
+
+  const DealCard = ({ deal }: { deal: Deal }) => (
+    <button className="deal-list-card" onClick={() => { setSelectedDeal(deal.id); setScreen('Сделка'); }}>
+      <span className="deal-card-top"><span className="deal-id">{deal.id}</span><span className={`status-pill status-${deal.status === 'Завершена' ? 'done' : deal.status === 'Отменена' ? 'cancelled' : 'active'}`}><i />{deal.status}</span></span>
+      <span className="deal-card-bottom"><span><b>{deal.side} {deal.asset}</b><small>{deal.trader} · {deal.date}</small></span><b className="deal-value">{qty(deal.amount, deal.asset)} {deal.asset}<small>{rub(deal.rub)} ₽</small></b></span>
+      <ChevronRight className="deal-chevron" size={16} />
+    </button>
+  );
+
+  const HomePage = () => (
+    <>
+      <section className="hero-balance">
+        <div className="hero-top"><span className="eyebrow">ОБЩИЙ БАЛАНС <span className="demo-tag"><span /> DEMO</span></span><button className="ghost-icon" aria-label={hidden ? 'Показать баланс' : 'Скрыть баланс'} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+        <div className="hero-total">{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</div>
+        <div className="hero-growth"><span className="growth-indicator"><ArrowUpRight size={13} /> 2,4%</span><span>за последние 7 дней</span></div>
+        <div className="chart-wrap" aria-label="График изменения баланса">
+          <svg viewBox="0 0 360 76" preserveAspectRatio="none" role="img" aria-label="Демо-график баланса">
+            <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7ee8cb" stopOpacity=".28" /><stop offset="100%" stopColor="#7ee8cb" stopOpacity="0" /></linearGradient></defs>
+            <path className="chart-area" d="M0 60 C24 55 34 47 54 52 S89 43 108 45 S136 31 160 39 S193 27 214 33 S245 19 269 24 S301 8 321 17 S345 5 360 7 L360 76 L0 76Z" fill="url(#area)" />
+            <path className="chart-line" d="M0 60 C24 55 34 47 54 52 S89 43 108 45 S136 31 160 39 S193 27 214 33 S245 19 269 24 S301 8 321 17 S345 5 360 7" fill="none" stroke="#80e8cc" strokeWidth="2" />
+          </svg>
+        </div>
+      </section>
+
+      <section className="quick-actions" aria-label="Быстрые действия">
+        <button onClick={() => { setTab('P2P'); setMode('Купить'); }}><span className="quick-icon quick-green"><ArrowDownToLine size={19} /></span><b>Купить</b></button>
+        <button onClick={() => { setTab('P2P'); setMode('Продать'); }}><span className="quick-icon quick-blue"><ArrowUpFromLine size={19} /></span><b>Продать</b></button>
+        <button onClick={() => setScreenWithAmount('Перевод')}><span className="quick-icon quick-purple"><ArrowLeftRight size={19} /></span><b>Перевод</b></button>
+        <button onClick={() => setScreenWithAmount('Пополнение')}><span className="quick-icon quick-amber"><Plus size={20} /></span><b>Пополнить</b></button>
+      </section>
+
+      <section className="section-block">
+        <div className="section-title"><div><h2>Мои активы</h2><p>Внутренний демо-кошелёк</p></div><button className="text-link" onClick={() => setTab('Кошелёк')}>Все <ArrowRight size={15} /></button></div>
+        <div className="asset-list">{assetOrder.slice(0, 3).map((item) => <AssetRow item={item} key={item} />)}</div>
+      </section>
+
+      <section className="section-block">
+        <div className="section-title"><div><h2>Последние операции</h2><p>Ваша активность в приложении</p></div><button className="text-link" onClick={() => { setTab('Кошелёк'); closeScreen(); }}>История <ArrowRight size={15} /></button></div>
+        <ActivityList limit={3} />
+      </section>
+      <p className="disclaimer"><ShieldCheck size={14} /> Демо-приложение: балансы и операции ненастоящие</p>
+    </>
+  );
+
+  const P2PPage = () => (
+    <>
+      <div className="page-heading"><div><span className="eyebrow">ВНУТРИ ПРИЛОЖЕНИЯ</span><h1>P2P-обмен</h1></div><button className="icon-button filter-button" onClick={() => setToast('К объявлениям применены стандартные условия')} aria-label="Фильтр"><Filter size={18} /></button></div>
+      <div className="trade-switch"><button className={mode === 'Купить' ? 'selected buy' : ''} onClick={() => setMode('Купить')}>Купить</button><button className={mode === 'Продать' ? 'selected sell' : ''} onClick={() => setMode('Продать')}>Продать</button></div>
+      <div className="market-summary"><span><span className="live-dot" /> Курс демо-рынка</span><b>1 {asset} ≈ {rub(prices[asset])} ₽</b><small>Обновлено только для демонстрации</small></div>
+      <div className="market-toolbar">
+        <button className="asset-select" onClick={() => setFilterOpen(!filterOpen)}><span className={`coin-icon coin-${asset.toLowerCase()}`}>{asset === 'BTC' ? '₿' : asset === 'TON' ? '◆' : '₮'}</span>{asset}<ChevronDown size={15} /></button>
+        <label className="search-box"><Search size={16} /><input aria-label="Поиск по объявлениям" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Поиск" /></label>
+      </div>
+      {filterOpen && <div className="asset-filter">{(['USDT', 'TON', 'BTC'] as Asset[]).map((item) => <button key={item} className={asset === item ? 'chosen' : ''} onClick={() => { setAsset(item); setFilterOpen(false); }}>{item}</button>)}</div>}
+      <div className="market-caption"><span>{mode === 'Купить' ? 'Объявления на продажу' : 'Объявления на покупку'}</span><span>{offers.filter((offer) => offer.name.toLowerCase().includes(search.toLowerCase())).length} предложений <ChevronDown size={13} /></span></div>
+      <div className="offer-list">{offers.filter((offer) => offer.name.toLowerCase().includes(search.toLowerCase())).map((offer) => (
+        <article className="offer-card" key={offer.name}>
+          <div className="offer-person"><span className={`trader-avatar trader-${offer.color}`}>{offer.initials}</span><span className="trader-info"><b>{offer.name}<span className="verified"><Check size={10} /></span></b><small><span className="star">★</span> {offer.rating} <span className="dot-sep">·</span> {offer.completed} сделок</small></span><span className="online-label"><i /> Онлайн</span></div>
+          <div className="offer-price-row"><div><strong>{rub(priceFor(offer))} ₽</strong><small>за 1 {asset}</small></div><span className="offer-available">{qty(offer.available * offer.price / priceFor(offer), asset)} {asset}<small>доступно</small></span></div>
+          <div className="offer-limit"><span>Лимит</span><b>{rub(offer.min)} – {rub(offer.max)} ₽</b></div>
+          <div className="offer-foot"><span className="demo-method"><Zap size={13} /> Внутренний баланс</span><button className={`offer-button ${mode === 'Продать' ? 'sell-button' : ''}`} onClick={() => { setSelectedOffer(offers.indexOf(offer)); setAmount('5000'); setScreen('Создать сделку'); }}> {mode} {asset}</button></div>
+        </article>
+      ))}</div>
+      <p className="disclaimer market-disclaimer"><ShieldCheck size={14} /> Только симуляция. Внешние платежи не подключены.</p>
+    </>
+  );
+
+  const DealsPage = () => {
+    const visible = store.deals.filter((deal) => dealFilter === 'Все' || (dealFilter === 'Активные' ? deal.status === 'В процессе' || deal.status === 'Ожидает подтверждения' : deal.status === 'Завершена' || deal.status === 'Отменена'));
+    return <>
+      <div className="page-heading"><div><span className="eyebrow">ИСТОРИЯ И СТАТУС</span><h1>Мои сделки</h1></div><button className="icon-button" onClick={() => { setTab('P2P'); closeScreen(); }} aria-label="Найти предложение"><Plus size={19} /></button></div>
+      <div className="filter-tabs">{(['Все', 'Активные', 'Завершённые'] as const).map((item) => <button key={item} className={dealFilter === item ? 'selected' : ''} onClick={() => setDealFilter(item)}>{item}{item === 'Активные' && activeDeals.length > 0 && <span>{activeDeals.length}</span>}</button>)}</div>
+      {visible.length ? <div className="deal-list">{visible.map((deal) => <DealCard deal={deal} key={deal.id} />)}</div> : <div className="empty-state large-empty"><span className="empty-icon"><ArrowLeftRight size={22} /></span><b>Пока нет сделок</b><small>Выберите предложение в P2P, чтобы создать первую демо-сделку.</small><button className="primary-button" onClick={() => { setTab('P2P'); closeScreen(); }}>Перейти в P2P <ArrowRight size={16} /></button></div>}
+      <p className="disclaimer"><ShieldCheck size={14} /> Сделки не создают настоящих денежных обязательств</p>
+    </>;
+  };
+
+  const WalletPage = () => (
+    <>
+      <div className="page-heading"><div><span className="eyebrow">ВАШИ СРЕДСТВА</span><h1>Кошелёк</h1></div><button className="icon-button" onClick={() => setScreenWithAmount('Пополнение')} aria-label="Пополнить демо-баланс"><Plus size={19} /></button></div>
+      <div className="wallet-total-card"><span className="eyebrow">ВСЕГО В ДЕМО-БАЛАНСЕ</span><b>{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</b><span><i /> Доступно в приложении</span><button onClick={() => setHidden(!hidden)} aria-label="Скрыть или показать баланс">{hidden ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
+      <div className="wallet-shortcuts"><button onClick={() => setScreenWithAmount('Перевод')}><Send size={17} />Перевести</button><button onClick={() => setScreenWithAmount('Пополнение')}><Plus size={18} />Демо-пополнение</button></div>
+      <div className="section-title wallet-section-title"><div><h2>Активы</h2><p>Доступный внутренний баланс</p></div></div>
+      <div className="asset-list full-asset-list">{assetOrder.map((item) => <AssetRow item={item} key={item} />)}</div>
+      <div className="section-title wallet-history-title"><div><h2>История операций</h2><p>{store.activities.length} записей</p></div></div>
+      <ActivityList />
+      <p className="disclaimer"><ShieldCheck size={14} /> Демо-баланс хранится только в этом браузере</p>
+    </>
+  );
+
+  const ProfilePage = () => (
+    <>
+      <div className="page-heading"><div><span className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span><h1>Профиль</h1></div><button className="icon-button" onClick={() => setToast('Уведомлений пока нет')} aria-label="Уведомления"><Bell size={18} /></button></div>
+      <div className="profile-card">
+        <div className="profile-cover"><span className="cover-orb cover-orb-one" /><span className="cover-orb cover-orb-two" /><Sparkles size={17} /></div>
+        <div className="profile-main"><span className="profile-avatar">{store.username.slice(0, 1).toUpperCase()}</span><div><b>{store.username}</b><span>Участник демо · с сегодняшнего дня</span></div><span className="profile-level"><ShieldCheck size={13} /> DEMO</span></div>
+        <button className="copy-id" onClick={copyId}><span>ID аккаунта <b>1024581</b></span>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
+      </div>
+      <div className="profile-stats"><div><b>{store.deals.filter((deal) => deal.status === 'Завершена').length}</b><span>Сделок</span></div><i /><div><b>100%</b><span>Рейтинг</span></div><i /><div><b>Новичок</b><span>Статус</span></div></div>
+      <section className="section-block profile-section"><div className="section-title"><div><h2>Настройки</h2><p>Управление профилем и приложением</p></div></div>
+        <div className="settings-list">
+          <button onClick={() => setScreen('Настройки')}><span className="setting-icon setting-violet"><Settings size={17} /></span><span><b>Настройки профиля</b><small>Имя пользователя</small></span><ChevronRight size={17} /></button>
+          <button onClick={() => setToast('Демо-аккаунт защищён только локально')}><span className="setting-icon setting-green"><LockKeyhole size={17} /></span><span><b>Безопасность</b><small>Демо-режим без пароля</small></span><ChevronRight size={17} /></button>
+          <button onClick={() => setToast('Поддержка демо доступна в чате сделки')}><span className="setting-icon setting-blue"><Headphones size={17} /></span><span><b>Помощь и поддержка</b><small>Ответы на вопросы о демо</small></span><ChevronRight size={17} /></button>
+          <button onClick={() => setScreen('О приложении')}><span className="setting-icon setting-amber"><CircleHelp size={17} /></span><span><b>О приложении</b><small>Версия 1.0 · тестовая сборка</small></span><ChevronRight size={17} /></button>
+        </div>
+      </section>
+      <p className="disclaimer"><ShieldCheck size={14} /> Не вводите реальные пароли и платёжные данные</p>
+    </>
+  );
+
+  const TradeForm = () => {
+    const offer = offers[selectedOffer];
+    const currentPrice = priceFor(offer);
+    const value = Number(amount) || 0;
+    const units = value / currentPrice;
+    const valid = value >= offer.min && value <= offer.max;
+    return <><Header title="Новая сделка" />
+      <div className="form-intro"><span className={`trader-avatar trader-${offer.color}`}>{offer.initials}</span><span><b>{offer.name}</b><small><span className="star">★</span> {offer.rating} · {offer.completed} сделок</small></span><span className="status-pill status-active"><i />Онлайн</span></div>
+      <div className="trade-quote"><span>{mode} {asset}</span><b>{rub(currentPrice)} ₽ <small>/ {asset}</small></b><span className="quote-rate">Курс зафиксируется для демо-сделки</span></div>
+      <label className="field-label" htmlFor="trade-amount">Сумма в рублях</label>
+      <div className="amount-input-wrap"><input id="trade-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value.replace(',', '.'))} /><span>₽</span><button onClick={() => setAmount(mode === 'Продать' ? String(Math.min(offer.max, store.balances[asset] * currentPrice)) : '5000')}>Макс.</button></div>
+      <div className="amount-presets">{['1 000', '5 000', '10 000', '25 000'].map((preset) => <button key={preset} onClick={() => setAmount(preset.replace(' ', ''))}>{preset} ₽</button>)}</div>
+      <div className="trade-details"><div><span>{mode === 'Купить' ? 'Вы получите' : 'Вы отдаёте'}</span><b>{qty(units, asset)} {asset}</b></div><div><span>{mode === 'Купить' ? 'Внутренний баланс' : 'Получите на баланс'}</span><b>{mode === 'Купить' ? 'Демо-рубли' : `${rub(value)} ₽`}</b></div><div><span>Комиссия</span><b className="positive">0 ₽</b></div><div><span>Лимит продавца</span><b>{rub(offer.min)} – {rub(offer.max)} ₽</b></div></div>
+      {mode === 'Продать' && <div className="inline-note"><LockKeyhole size={15} /> {qty(units, asset)} {asset} будут временно зарезервированы в демо-сделке.</div>}
+      {!valid && <div className="form-error">Сумма должна быть от {rub(offer.min)} до {rub(offer.max)} ₽</div>}
+      <button className="primary-button wide-button" onClick={createDeal} disabled={!valid}>{mode} {asset} <ArrowRight size={17} /></button>
+      <p className="form-disclaimer"><ShieldCheck size={14} /> Симуляция сделки. Перевод денег не выполняется.</p>
+    </>;
+  };
+
+  const DealScreen = () => currentDeal ? <><Header title={`Сделка ${currentDeal.id}`} />
+    <div className="deal-status-card"><div className="deal-status-icon">{currentDeal.status === 'Завершена' ? <CheckCheck size={22} /> : <Clock3 size={22} />}</div><div><b>{currentDeal.status}</b><span>{currentDeal.status === 'Завершена' ? 'Демо-сделка завершена' : 'Общайтесь в чате и завершите демо-сделку'}</span></div><span className={`status-pill status-${currentDeal.status === 'Завершена' ? 'done' : 'active'}`}><i />{currentDeal.status}</span></div>
+    <div className="deal-detail-card"><div className="detail-trader"><span className="trader-avatar trader-violet">{currentDeal.trader.slice(0, 1).toUpperCase()}</span><span><b>{currentDeal.trader}</b><small>Рейтинг 99,8% · демо-профиль</small></span><button className="icon-button" onClick={() => setToast('Профиль демо-контрагента')} aria-label="Профиль контрагента"><ChevronRight size={17} /></button></div>
+      <div className="deal-big-amount"><span>{currentDeal.side} {currentDeal.asset}</span><b>{qty(currentDeal.amount, currentDeal.asset)} <small>{currentDeal.asset}</small></b><strong>{rub(currentDeal.rub)} ₽</strong></div>
+      <div className="detail-grid"><span>Номер сделки</span><b>{currentDeal.id}</b><span>Курс</span><b>{rub(currentDeal.price)} ₽ / {currentDeal.asset}</b><span>Создана</span><b>{currentDeal.date}</b><span>Способ расчёта</span><b>Внутренний демо-баланс</b><span>Комиссия</span><b>0 ₽</b></div>
+    </div>
+    {currentDeal.status !== 'Завершена' && <div className="escrow-note"><LockKeyhole size={16} /><span><b>Безопасная демо-сделка</b><small>Состояние и перевод средств существуют только в этом прототипе.</small></span></div>}
+    <div className="chat-heading"><div><h2>Чат сделки</h2><span>Сообщения видны только вам в этом демо</span></div><MessageCircle size={19} /></div>
+    <div className="chat-messages">{currentDeal.messages.map((message, index) => <div className={`chat-bubble ${index > 0 ? 'mine' : ''}`} key={`${currentDeal.id}-${index}`}><p>{message}</p><small>{index === 0 ? currentDeal.trader : 'Вы'} · {currentDeal.date.split(', ')[1]}</small></div>)}</div>
+    {currentDeal.status === 'В процессе' || currentDeal.status === 'Ожидает подтверждения' ? <><div className="chat-input-wrap"><input value={chatText} onChange={(event) => setChatText(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') sendMessage(); }} placeholder="Написать сообщение…" aria-label="Сообщение в чате" /><button onClick={sendMessage} aria-label="Отправить сообщение" disabled={!chatText.trim()}><Send size={17} /></button></div><button className="primary-button wide-button complete-deal-button" onClick={() => completeDeal(currentDeal)}><Check size={17} /> Завершить демо-сделку</button><button className="cancel-deal-button" onClick={() => cancelDeal(currentDeal)}>Отменить и вернуть резерв</button></> : <div className="completed-banner"><CheckCheck size={17} /> {currentDeal.status === 'Отменена' ? 'Сделка отменена — резерв возвращён' : 'Сделка отмечена завершённой в демо'}</div>}
+  </> : <><Header title="Сделка" /><div className="empty-state large-empty"><b>Сделка не найдена</b><button className="primary-button" onClick={closeScreen}>Вернуться</button></div></>;
+
+  const TransferScreen = () => <><Header title="Внутренний перевод" /><div className="form-lead"><span className="form-lead-icon"><ArrowLeftRight size={21} /></span><h2>Перевод без границ</h2><p>Отправьте демо-актив другому пользователю по ID. Банки и карты не используются.</p></div>
+    <label className="field-label" htmlFor="recipient-id">ID получателя</label><div className="text-input-wrap"><User size={17} /><input id="recipient-id" value={recipient} onChange={(event) => setRecipient(event.target.value)} placeholder="Например, 1024581" autoComplete="off" /></div>
+    <label className="field-label">Актив для перевода</label><div className="asset-picker">{assetOrder.map((item) => <button key={item} className={asset === item ? 'selected' : ''} onClick={() => setAsset(item)}><span className={`coin-icon coin-${item.toLowerCase()}`}>{item === 'BTC' ? '₿' : item === 'TON' ? '◆' : item === 'RUB' ? '₽' : '₮'}</span>{item}</button>)}</div>
+    <label className="field-label" htmlFor="transfer-amount">Сумма перевода <span>Доступно: {qty(store.balances[asset], asset)} {asset}</span></label>
+    <div className="amount-input-wrap"><input id="transfer-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value.replace(',', '.'))} /><span>{asset}</span><button onClick={() => setAmount(String(store.balances[asset]))}>Макс.</button></div>
+    <label className="field-label" htmlFor="transfer-note">Комментарий <span>Необязательно</span></label><div className="text-input-wrap"><input id="transfer-note" value={memo} onChange={(event) => setMemo(event.target.value)} placeholder="Напишите сообщение" maxLength={80} /></div>
+    <div className="transfer-summary"><span><LockKeyhole size={15} /> Внутренний перевод</span><span>Комиссия <b>0 {asset}</b></span></div>
+    <button className="primary-button wide-button" onClick={reviewTransfer}>Проверить перевод <ArrowRight size={17} /></button><p className="form-disclaimer">Демо-операция изменит баланс только на этом устройстве. Реальная отправка не выполняется.</p>
+  </>;
+
+  const TransferReviewScreen = () => <><Header title="Подтверждение" /><div className="review-recipient"><span className="review-avatar">{recipient.trim().slice(0, 1).toUpperCase() || '?'}</span><span className="eyebrow">ПЕРЕВОД ПОЛЬЗОВАТЕЛЮ</span><b>ID {recipient.trim()}</b></div><div className="review-amount"><span>Вы отправляете</span><b>{qty(Number(amount), asset)} <small>{asset}</small></b><span>≈ {rub(Number(amount) * prices[asset])} ₽</span></div>  <div className="review-summary"><div><span>Получатель</span><b>ID {recipient.trim()}</b></div><div><span>Актив</span><b>{asset}</b></div><div><span>Комиссия</span><b className="positive">0 {asset}</b></div><div><span>Списать с баланса</span><b>{qty(Number(amount), asset)} {asset}</b></div><div className="review-divider" /><div><span>Способ</span><b>Внутренний перевод</b></div></div><div className="inline-note"><ShieldCheck size={15} /> Проверьте данные перед подтверждением. Тестовые средства останутся внутри демо-приложения.</div><SwipeToConfirm onConfirm={submitTransfer} label="Смахните, чтобы отправить" /><button className="cancel-deal-button" onClick={() => setScreen('Перевод')}>Изменить данные</button><p className="form-disclaimer">Перевод нельзя отменить после выполнения, даже в демо.</p></>;
+
+  const CreditScreen = () => <><Header title="Демо-пополнение" /><div className="form-lead"><span className="form-lead-icon credit-icon"><Gift size={21} /></span><h2>Пополните тестовый баланс</h2><p>Начисление создаётся внутри демо-приложения. Карты, банковские реквизиты и реальные платежи не нужны.</p></div>
+    <label className="field-label">Выберите актив</label><div className="asset-picker">{assetOrder.map((item) => <button key={item} className={asset === item ? 'selected' : ''} onClick={() => setAsset(item)}><span className={`coin-icon coin-${item.toLowerCase()}`}>{item === 'BTC' ? '₿' : item === 'TON' ? '◆' : item === 'RUB' ? '₽' : '₮'}</span>{item}</button>)}</div>
+    <label className="field-label" htmlFor="credit-amount">Сумма начисления <span>Демо-функция</span></label><div className="amount-input-wrap"><input id="credit-amount" inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value.replace(',', '.'))} /><span>{asset}</span></div>
+    <div className="amount-presets">{(asset === 'RUB' ? ['1 000', '5 000', '10 000'] : ['10', '50', '100']).map((preset) => <button key={preset} onClick={() => setAmount(preset.replace(' ', ''))}>{preset} {asset}</button>)}</div>
+    <div className="inline-note"><Sparkles size={15} /> Это только виртуальное пополнение для тестирования интерфейса.</div>
+    <button className="primary-button wide-button" onClick={submitDemoCredit}>Начислить в демо <ArrowRight size={17} /></button><p className="form-disclaimer">Начисление видно только в этом браузере и не имеет реальной стоимости.</p>
+  </>;
+
+  const SettingsScreen = () => <><Header title={screen} /><div className="settings-form"><div className="form-lead"><span className="form-lead-icon"><Settings size={20} /></span><h2>Настройки профиля</h2><p>Настоящая авторизация в демо-версии отсутствует.</p></div><label className="field-label" htmlFor="profile-name">Отображаемое имя</label><div className="text-input-wrap"><User size={17} /><input id="profile-name" value={profileName} onChange={(event) => setProfileName(event.target.value.replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, 20))} maxLength={20} /></div><button className="primary-button wide-button" onClick={() => { if (!profileName.trim()) return setToast('Имя не должно быть пустым'); setStore((current) => ({ ...current, username: profileName.trim() })); finishScreen('Имя профиля сохранено'); }}>Сохранить изменения <Check size={17} /></button><div className="about-card"><ShieldCheck size={17} /><span><b>Прототип для тестирования</b><small>Без бэкенда, реальных средств и платёжных данных. Настройки хранятся локально.</small></span></div></div></>;
+
+  const AboutScreen = () => <><Header title="О приложении" /><div className="about-screen"><div className="about-logo">V</div><h2>Vesta P2P</h2><span className="version-pill">ДЕМО · версия 1.0</span><p>Концепт приложения для P2P-обмена с внутренними переводами между пользователями.</p><div className="about-card"><ShieldCheck size={18} /><span><b>Никаких реальных платежей</b><small>Все балансы, сделки и переводы — только симуляция в браузере.</small></span></div><div className="about-card"><Zap size={18} /><span><b>Данные на устройстве</b><small>Демо-состояние сохраняется локально в этом браузере.</small></span></div><span className="about-footer">Создано как интерактивный прототип интерфейса.</span></div></>;
+
+  const content = () => {
+    if (screen === 'Создать сделку') return <TradeForm />;
+    if (screen === 'Сделка') return <DealScreen />;
+    if (screen === 'Перевод') return <TransferScreen />;
+    if (screen === 'Проверка перевода') return <TransferReviewScreen />;
+    if (screen === 'Пополнение') return <CreditScreen />;
+    if (screen === 'Настройки') return <SettingsScreen />;
+    if (screen === 'О приложении') return <AboutScreen />;
+    if (screen) return <><Header title={screen} /><div className="empty-state large-empty"><span className="empty-icon"><CircleHelp size={21} /></span><b>Раздел появится позже</b><button className="primary-button" onClick={closeScreen}>Понятно <Check size={16} /></button></div></>;
+    if (tab === 'Главная') return <HomePage />;
+    if (tab === 'P2P') return <P2PPage />;
+    if (tab === 'Сделки') return <DealsPage />;
+    if (tab === 'Кошелёк') return <WalletPage />;
+    return <ProfilePage />;
+  };
+
+  return (
+    <div className="app-shell">
+      <div className="ambient ambient-one" /><div className="ambient ambient-two" />
+      <div className="app-content">
+        <div className="system-bar"><span>9:41</span><span className="system-symbols"><i className="signal-icon" /><i className="wifi-icon" /><i className="battery-icon" /></span></div>
+        {!screen && tab === 'Главная' && <header className="home-header"><button className="brand-chip" onClick={() => setTab('Профиль')}><span className="brand-mark">V</span><span><b>Vesta</b><small>Добро пожаловать</small></span></button><button className="icon-button notification-button" onClick={() => setToast('Новых уведомлений нет')} aria-label="Уведомления"><Bell size={19} /><i /></button></header>}
+        <main key={screen || tab} className={`main-content ${screen ? 'screen-content' : ''}`}>{content()}</main>
+        {!screen && <Nav />}
+        {success && <div className="success-overlay"><section className={`success-sheet success-${success.kind}`} role="dialog" aria-modal="true" aria-labelledby="success-title">
+          <button className="success-close" aria-label="Закрыть сообщение" onClick={() => setSuccess(null)}><X size={17} /></button>
+          <div className="success-visual"><span className="success-orbit orbit-one" /><span className="success-orbit orbit-two" /><span className="success-check"><CheckCheck size={30} /></span><span className="success-spark spark-one" /><span className="success-spark spark-two" /><span className="success-spark spark-three" /><span className="success-spark spark-four" /></div>
+          <span className="success-caption"><i /> ДЕМО-ОПЕРАЦИЯ</span>
+          <h2 id="success-title">{success.title}</h2>
+          <p className="success-subtitle">{success.subtitle}</p>
+          {success.amount !== undefined && success.asset && <div className="success-amount">{success.kind === 'transfer' ? '−' : '+'}{qty(success.amount, success.asset)} <small>{success.asset}</small><span>≈ {rub(success.amount * prices[success.asset])} ₽</span></div>}
+          <div className="success-motion"><span className="motion-node motion-user"><User size={17} /></span><span className="motion-path"><i /><ArrowRight size={14} /></span><span className="motion-node motion-wallet"><Wallet size={17} /></span><span className="motion-note">{success.kind === 'transfer' ? 'Внутренний перевод без комиссии' : success.kind === 'deal' ? 'Баланс обновлён по итогам сделки' : success.kind === 'return' ? 'Резерв вернулся во внутренний баланс' : 'Демо-баланс обновлён'}</span></div>
+          <button className="primary-button success-action" onClick={() => { if (success.destination) setTab(success.destination); setScreen(''); setSuccess(null); }}>{success.action}<ArrowRight size={17} /></button>
+          <p className="success-footnote"><ShieldCheck size={13} /> Средства и операции существуют только в демо</p>
+        </section></div>}
+        {toast && <div className="toast" role="status"><span><Check size={15} /></span>{toast}<button aria-label="Закрыть" onClick={() => setToast('')}><X size={15} /></button></div>}
+      </div>
+    </div>
+  );
+}
+
 export default App;

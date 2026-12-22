@@ -1,0 +1,21 @@
+{
+  "id": "/p2p-demo-live/",
+  "name": "Vesta P2P — демо-кошелёк",
+  "short_name": "Vesta P2P",
+  "description": "Мобильный P2P-прототип с внутренними переводами. Все операции демонстрационные.",
+  "lang": "ru",
+  "start_url": "/p2p-demo-live/",
+  "scope": "/p2p-demo-live/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080a0e",
+  "theme_color": "#080a0e",
+  "icons": [
+    {
+      "src": "/p2p-demo-live/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
