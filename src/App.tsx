@@ -17,23 +17,23 @@ type SuccessInfo = { title: string; subtitle: string; amount?: number; asset?: A
 
 const STORAGE_KEY = 'p2p-demo-live-v2';
 const assetOrder: Asset[] = ['USDT', 'TON', 'BTC', 'RUB'];
-const prices: Record<Asset, number> = { USDT: 94.35, TON: 325, BTC: 6_150_000, RUB: 1 };
+const prices: Record<Asset, number> = { USDT: 95, TON: 300, BTC: 8_500_000, RUB: 1 };
 const initialStore: Store = {
   username: 'vadim',
-  balances: { RUB: 188_762.35, USDT: 250.13, TON: 100, BTC: 0.01 },
+  balances: { RUB: 50_000, USDT: 250, TON: 100, BTC: 0.01 },
   activities: [
-    { id: 'tx-1', title: 'Перевод от системы', subtitle: 'Стартовый демо-баланс', amount: 188_762.35, asset: 'RUB', date: 'Сегодня, 12:40', incoming: true },
-    { id: 'tx-2', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 250.13, asset: 'USDT', date: 'Сегодня, 12:40', incoming: true },
+    { id: 'tx-1', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 50_000, asset: 'RUB', date: 'Сегодня, 12:40', incoming: true },
+    { id: 'tx-2', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 250, asset: 'USDT', date: 'Сегодня, 12:40', incoming: true },
     { id: 'tx-3', title: 'Демо-начисление', subtitle: 'Стартовый демо-баланс', amount: 100, asset: 'TON', date: 'Сегодня, 12:40', incoming: true },
   ],
   deals: [],
 };
 
 const offers = [
-  { name: 'Alex_Market', initials: 'A', rating: '99,8%', completed: 1248, price: 94.35, min: 1000, max: 60_000, available: 1250, color: 'violet' },
-  { name: 'MiraTrade', initials: 'M', rating: '99,5%', completed: 863, price: 94.7, min: 2000, max: 90_000, available: 2180, color: 'orange' },
-  { name: 'CryptoFox', initials: 'C', rating: '98,9%', completed: 412, price: 95.1, min: 500, max: 40_000, available: 760, color: 'blue' },
-  { name: 'denis_p2p', initials: 'D', rating: '100%', completed: 206, price: 95.25, min: 1500, max: 75_000, available: 940, color: 'green' },
+  { name: 'CryptoPro', initials: 'C', rating: '95%', completed: 1290, price: 95.43, min: 500, max: 150_000, available: 3157.89, color: 'violet' },
+  { name: 'Алексей К.', initials: 'А', rating: '98%', completed: 412, price: 96.33, min: 500, max: 150_000, available: 3157.89, color: 'orange' },
+  { name: 'Мария В.', initials: 'М', rating: '100%', completed: 87, price: 96.39, min: 500, max: 150_000, available: 3157.89, color: 'blue' },
+  { name: 'Trader_77', initials: 'T', rating: '97%', completed: 640, price: 96.82, min: 500, max: 150_000, available: 3157.89, color: 'green' },
 ];
 
 const rub = (value: number) => new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
@@ -123,6 +123,8 @@ function App() {
   const [selectedDeal, setSelectedDeal] = useState('');
   const [chatText, setChatText] = useState('');
   const [profileName, setProfileName] = useState(store.username);
+  const [profileExpanded, setProfileExpanded] = useState(false);
+  const [adminSearch, setAdminSearch] = useState('');
   const [dealFilter, setDealFilter] = useState<'Все' | 'Активные' | 'Завершённые'>('Все');
   const [copied, setCopied] = useState(false);
   const [success, setSuccess] = useState<SuccessInfo | null>(null);
@@ -235,7 +237,7 @@ function App() {
   };
   const copyId = async () => {
     try {
-      await navigator.clipboard.writeText('1024581');
+      await navigator.clipboard.writeText('35194836');
       setCopied(true);
       setToast('ID скопирован');
       window.setTimeout(() => setCopied(false), 1800);
@@ -250,7 +252,7 @@ function App() {
       {([
         ['Главная', Home], ['P2P', ArrowLeftRight], ['Сделки', Receipt], ['Кошелёк', Wallet], ['Профиль', User],
       ] as const).map(([name, Icon]) => (
-        <button key={name} className={`nav-item ${tab === name && !screen ? 'active' : ''}`} onClick={() => { setTab(name); closeScreen(); }}>
+        <button key={name} className={`nav-item ${tab === name && (!screen || (name === 'Профиль' && ['Поддержка', 'Админ-панель', 'Настройки'].includes(screen)) || (name === 'Кошелёк' && screen === 'Актив')) ? 'active' : ''}`} onClick={() => { setTab(name); closeScreen(); }}>
           <span className="nav-icon"><Icon size={19} strokeWidth={1.9} />{name === 'Сделки' && activeDeals.length > 0 && <i className="nav-badge" />}</span>
           <span>{name}</span>
         </button>
@@ -267,7 +269,7 @@ function App() {
   );
 
   const AssetRow = ({ item }: { item: Asset }) => (
-    <button className="asset-row" onClick={() => { setAsset(item); setTab('Кошелёк'); closeScreen(); }}>
+    <button className="asset-row" onClick={() => { setAsset(item); setTab('Кошелёк'); setScreen('Актив'); }}>
       <span className={`coin-icon coin-${item.toLowerCase()}`}>{item === 'BTC' ? '₿' : item === 'TON' ? '◆' : item === 'RUB' ? '₽' : '₮'}</span>
       <span className="asset-name"><b>{item === 'RUB' ? 'Рубли' : item}</b><small>{item === 'RUB' ? 'Внутренний баланс' : item === 'USDT' ? 'Tether · демо-токен' : item === 'TON' ? 'Toncoin · демо-токен' : 'Bitcoin · демо-токен'}</small></span>
       <span className="asset-amount"><b>{hidden ? '••••' : qty(store.balances[item], item)}</b><small>{hidden ? '•••• ₽' : `≈ ${rub(store.balances[item] * prices[item])} ₽`}</small></span>
@@ -275,8 +277,9 @@ function App() {
     </button>
   );
 
-  const ActivityList = ({ limit }: { limit?: number }) => {
-    const list = limit ? store.activities.slice(0, limit) : store.activities;
+  const ActivityList = ({ limit, filterAsset }: { limit?: number; filterAsset?: Asset }) => {
+    const items = filterAsset ? store.activities.filter((item) => item.asset === filterAsset) : store.activities;
+    const list = limit ? items.slice(0, limit) : items;
     if (!list.length) return <div className="empty-state"><span className="empty-icon"><Receipt size={21} /></span><b>Пока нет операций</b><small>Здесь появится история переводов и сделок</small></div>;
     return <div className="activity-list">{list.map((item) => (
       <div className="activity-row" key={item.id}>
@@ -297,34 +300,15 @@ function App() {
 
   const HomePage = () => (
     <>
-      <section className="hero-balance">
-        <div className="hero-top"><span className="eyebrow">ОБЩИЙ БАЛАНС <span className="demo-tag"><span /> DEMO</span></span><button className="ghost-icon" aria-label={hidden ? 'Показать баланс' : 'Скрыть баланс'} onClick={() => setHidden(!hidden)}>{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
-        <div className="hero-total">{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</div>
-        <div className="hero-growth"><span className="growth-indicator"><ArrowUpRight size={13} /> 2,4%</span><span>за последние 7 дней</span></div>
-        <div className="chart-wrap" aria-label="График изменения баланса">
-          <svg viewBox="0 0 360 76" preserveAspectRatio="none" role="img" aria-label="Демо-график баланса">
-            <defs><linearGradient id="area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#7ee8cb" stopOpacity=".28" /><stop offset="100%" stopColor="#7ee8cb" stopOpacity="0" /></linearGradient></defs>
-            <path className="chart-area" d="M0 60 C24 55 34 47 54 52 S89 43 108 45 S136 31 160 39 S193 27 214 33 S245 19 269 24 S301 8 321 17 S345 5 360 7 L360 76 L0 76Z" fill="url(#area)" />
-            <path className="chart-line" d="M0 60 C24 55 34 47 54 52 S89 43 108 45 S136 31 160 39 S193 27 214 33 S245 19 269 24 S301 8 321 17 S345 5 360 7" fill="none" stroke="#80e8cc" strokeWidth="2" />
-          </svg>
-        </div>
+      <div className="home-user-row"><span className="home-avatar">V</span><button className="icon-button" onClick={() => setToast('Новых уведомлений нет')} aria-label="Уведомления"><Bell size={19} /></button></div>
+      <section className="home-total-card">
+        <div><span>Общая стоимость активов</span><button onClick={() => setHidden(!hidden)} aria-label={hidden ? 'Показать баланс' : 'Скрыть баланс'}>{hidden ? <EyeOff size={18} /> : <Eye size={18} />}</button></div>
+        <b>{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</b>
+        <footer><span>Доступно {hidden ? '••••' : `${rub(totalRub)} ₽`}</span><span>В сделках 0 ₽</span></footer>
       </section>
-
-      <section className="quick-actions" aria-label="Быстрые действия">
-        <button onClick={() => { setTab('P2P'); setMode('Купить'); }}><span className="quick-icon quick-green"><ArrowDownToLine size={19} /></span><b>Купить</b></button>
-        <button onClick={() => { setTab('P2P'); setMode('Продать'); }}><span className="quick-icon quick-blue"><ArrowUpFromLine size={19} /></span><b>Продать</b></button>
-        <button onClick={() => setScreenWithAmount('Перевод')}><span className="quick-icon quick-purple"><ArrowLeftRight size={19} /></span><b>Перевод</b></button>
-        <button onClick={() => setScreenWithAmount('Пополнение')}><span className="quick-icon quick-amber"><Plus size={20} /></span><b>Пополнить</b></button>
-      </section>
-
-      <section className="section-block">
-        <div className="section-title"><div><h2>Мои активы</h2><p>Внутренний демо-кошелёк</p></div><button className="text-link" onClick={() => setTab('Кошелёк')}>Все <ArrowRight size={15} /></button></div>
-        <div className="asset-list">{assetOrder.slice(0, 3).map((item) => <AssetRow item={item} key={item} />)}</div>
-      </section>
-
-      <section className="section-block">
-        <div className="section-title"><div><h2>Последние операции</h2><p>Ваша активность в приложении</p></div><button className="text-link" onClick={() => { setTab('Кошелёк'); closeScreen(); }}>История <ArrowRight size={15} /></button></div>
-        <ActivityList limit={3} />
+      <section className="home-active-deals">
+        <h2>Активные сделки</h2>
+        {activeDeals.length ? <div className="deal-list">{activeDeals.map((deal) => <DealCard deal={deal} key={deal.id} />)}</div> : <div>Активных сделок нет</div>}
       </section>
       <p className="disclaimer"><ShieldCheck size={14} /> Демо-приложение: балансы и операции ненастоящие</p>
     </>
@@ -332,70 +316,104 @@ function App() {
 
   const P2PPage = () => (
     <>
-      <div className="page-heading"><div><span className="eyebrow">ВНУТРИ ПРИЛОЖЕНИЯ</span><h1>P2P-обмен</h1></div><button className="icon-button filter-button" onClick={() => setToast('К объявлениям применены стандартные условия')} aria-label="Фильтр"><Filter size={18} /></button></div>
+      <div className="page-heading"><div><span className="eyebrow">ДЕМО-МАРКЕТ</span><h1>P2P</h1></div><button className="icon-button filter-button" onClick={() => setToast('Все предложения — демонстрационные')} aria-label="Информация"><Filter size={18} /></button></div>
       <div className="trade-switch"><button className={mode === 'Купить' ? 'selected buy' : ''} onClick={() => setMode('Купить')}>Купить</button><button className={mode === 'Продать' ? 'selected sell' : ''} onClick={() => setMode('Продать')}>Продать</button></div>
-      <div className="market-summary"><span><span className="live-dot" /> Курс демо-рынка</span><b>1 {asset} ≈ {rub(prices[asset])} ₽</b><small>Обновлено только для демонстрации</small></div>
       <div className="market-toolbar">
         <button className="asset-select" onClick={() => setFilterOpen(!filterOpen)}><span className={`coin-icon coin-${asset.toLowerCase()}`}>{asset === 'BTC' ? '₿' : asset === 'TON' ? '◆' : '₮'}</span>{asset}<ChevronDown size={15} /></button>
         <label className="search-box"><Search size={16} /><input aria-label="Поиск по объявлениям" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Поиск" /></label>
       </div>
       {filterOpen && <div className="asset-filter">{(['USDT', 'TON', 'BTC'] as Asset[]).map((item) => <button key={item} className={asset === item ? 'chosen' : ''} onClick={() => { setAsset(item); setFilterOpen(false); }}>{item}</button>)}</div>}
-      <div className="market-caption"><span>{mode === 'Купить' ? 'Объявления на продажу' : 'Объявления на покупку'}</span><span>{offers.filter((offer) => offer.name.toLowerCase().includes(search.toLowerCase())).length} предложений <ChevronDown size={13} /></span></div>
+      <div className="market-caption"><span>{mode === 'Купить' ? 'Предложения продавцов' : 'Предложения покупателей'}</span><span>Демо-курс · {rub(prices[asset])} ₽</span></div>
       <div className="offer-list">{offers.filter((offer) => offer.name.toLowerCase().includes(search.toLowerCase())).map((offer) => (
         <article className="offer-card" key={offer.name}>
-          <div className="offer-person"><span className={`trader-avatar trader-${offer.color}`}>{offer.initials}</span><span className="trader-info"><b>{offer.name}<span className="verified"><Check size={10} /></span></b><small><span className="star">★</span> {offer.rating} <span className="dot-sep">·</span> {offer.completed} сделок</small></span><span className="online-label"><i /> Онлайн</span></div>
-          <div className="offer-price-row"><div><strong>{rub(priceFor(offer))} ₽</strong><small>за 1 {asset}</small></div><span className="offer-available">{qty(offer.available * offer.price / priceFor(offer), asset)} {asset}<small>доступно</small></span></div>
-          <div className="offer-limit"><span>Лимит</span><b>{rub(offer.min)} – {rub(offer.max)} ₽</b></div>
-          <div className="offer-foot"><span className="demo-method"><Zap size={13} /> Внутренний баланс</span><button className={`offer-button ${mode === 'Продать' ? 'sell-button' : ''}`} onClick={() => { setSelectedOffer(offers.indexOf(offer)); setAmount('5000'); setScreen('Создать сделку'); }}> {mode} {asset}</button></div>
+          <div className="offer-reference-top"><b>{offer.name} ›</b><span>{offer.rating} · {offer.completed} сделок</span></div>
+          <div className="offer-price-row"><div><strong>{rub(priceFor(offer))} ₽</strong><small>{qty(offer.available * offer.price / priceFor(offer), asset)} {asset} · {rub(offer.min)} – {rub(offer.max)} ₽</small></div></div>
+          <button className={`offer-button ${mode === 'Продать' ? 'sell-button' : ''}`} onClick={() => { setSelectedOffer(offers.indexOf(offer)); setAmount('5000'); setScreen('Создать сделку'); }}>{mode} {asset}</button>
         </article>
       ))}</div>
+      <button className="create-listing-button" onClick={() => setToast('Создание объявлений пока доступно только в макете')}>＋ Создать объявление</button>
+      <section className="my-listings"><h2>Мои объявления</h2><div>У вас нет объявлений.</div></section>
       <p className="disclaimer market-disclaimer"><ShieldCheck size={14} /> Только симуляция. Внешние платежи не подключены.</p>
     </>
   );
 
   const DealsPage = () => {
     const visible = store.deals.filter((deal) => dealFilter === 'Все' || (dealFilter === 'Активные' ? deal.status === 'В процессе' || deal.status === 'Ожидает подтверждения' : deal.status === 'Завершена' || deal.status === 'Отменена'));
+    const doneVolume = store.deals.filter((deal) => deal.status === 'Завершена').reduce((sum, deal) => sum + deal.rub, 0);
     return <>
-      <div className="page-heading"><div><span className="eyebrow">ИСТОРИЯ И СТАТУС</span><h1>Мои сделки</h1></div><button className="icon-button" onClick={() => { setTab('P2P'); closeScreen(); }} aria-label="Найти предложение"><Plus size={19} /></button></div>
-      <div className="filter-tabs">{(['Все', 'Активные', 'Завершённые'] as const).map((item) => <button key={item} className={dealFilter === item ? 'selected' : ''} onClick={() => setDealFilter(item)}>{item}{item === 'Активные' && activeDeals.length > 0 && <span>{activeDeals.length}</span>}</button>)}</div>
-      {visible.length ? <div className="deal-list">{visible.map((deal) => <DealCard deal={deal} key={deal.id} />)}</div> : <div className="empty-state large-empty"><span className="empty-icon"><ArrowLeftRight size={22} /></span><b>Пока нет сделок</b><small>Выберите предложение в P2P, чтобы создать первую демо-сделку.</small><button className="primary-button" onClick={() => { setTab('P2P'); closeScreen(); }}>Перейти в P2P <ArrowRight size={16} /></button></div>}
+      <div className="deal-analytics">
+        <div className="analytics-controls"><button>Все активы <ChevronDown size={13} /></button><button>Всё время <ChevronDown size={13} /></button></div>
+        <div className="analytics-total">{doneVolume ? `${rub(doneVolume)} ₽` : '+0 ₽'}</div><div className="analytics-growth">+0,00% <span>(+0 ₽)</span></div>
+        <svg viewBox="0 0 360 90" preserveAspectRatio="none" role="img" aria-label="Демо-график сделок"><defs><linearGradient id="deal-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#29d984" stopOpacity=".28" /><stop offset="100%" stopColor="#29d984" stopOpacity="0" /></linearGradient></defs><path d="M0 68 C28 66 35 48 63 55 S101 50 121 37 S154 46 181 34 S214 41 238 27 S272 40 296 26 S334 20 360 12 L360 90 L0 90Z" fill="url(#deal-area)" /><path d="M0 68 C28 66 35 48 63 55 S101 50 121 37 S154 46 181 34 S214 41 238 27 S272 40 296 26 S334 20 360 12" fill="none" stroke="#29d984" strokeWidth="2" /></svg>
+      </div>
+      <div className="deal-quick-actions"><button onClick={() => { setTab('P2P'); setMode('Купить'); }}>↓ Купить</button><button onClick={() => { setTab('P2P'); setMode('Продать'); }}>↑ Продать</button><button onClick={() => setScreenWithAmount('Перевод')}>⇄ Перевод</button></div>
+      <div className="deal-activity-ticker"><b>Действия:</b> <span>◉ USDT</span> → <strong>Продать</strong> · <span>◉ USDC</span> → <strong>Купить</strong></div>
+      <div className="filter-tabs">{(['Все', 'Активные', 'Завершённые'] as const).map((item) => <button key={item} className={dealFilter === item ? 'selected' : ''} onClick={() => setDealFilter(item)}>{item === 'Все' ? 'Сделки' : item}{item === 'Активные' && activeDeals.length > 0 && <span>{activeDeals.length}</span>}</button>)}</div>
+      {visible.length ? <div className="deal-list">{visible.map((deal) => <DealCard deal={deal} key={deal.id} />)}</div> : <div className="deals-empty">Сделок пока нет</div>}
       <p className="disclaimer"><ShieldCheck size={14} /> Сделки не создают настоящих денежных обязательств</p>
     </>;
   };
 
   const WalletPage = () => (
     <>
-      <div className="page-heading"><div><span className="eyebrow">ВАШИ СРЕДСТВА</span><h1>Кошелёк</h1></div><button className="icon-button" onClick={() => setScreenWithAmount('Пополнение')} aria-label="Пополнить демо-баланс"><Plus size={19} /></button></div>
-      <div className="wallet-total-card"><span className="eyebrow">ВСЕГО В ДЕМО-БАЛАНСЕ</span><b>{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</b><span><i /> Доступно в приложении</span><button onClick={() => setHidden(!hidden)} aria-label="Скрыть или показать баланс">{hidden ? <EyeOff size={17} /> : <Eye size={17} />}</button></div>
-      <div className="wallet-shortcuts"><button onClick={() => setScreenWithAmount('Перевод')}><Send size={17} />Перевести</button><button onClick={() => setScreenWithAmount('Пополнение')}><Plus size={18} />Демо-пополнение</button></div>
-      <div className="section-title wallet-section-title"><div><h2>Активы</h2><p>Доступный внутренний баланс</p></div></div>
-      <div className="asset-list full-asset-list">{assetOrder.map((item) => <AssetRow item={item} key={item} />)}</div>
-      <div className="section-title wallet-history-title"><div><h2>История операций</h2><p>{store.activities.length} записей</p></div></div>
-      <ActivityList />
+      <div className="page-heading wallet-heading"><div><span className="eyebrow">ВАШИ СРЕДСТВА · ДЕМО</span><h1>Wallet</h1></div></div>
+      <div className="wallet-stack" aria-label="Активы кошелька">
+        {(['BTC', 'RUB', 'TON', 'USDT'] as Asset[]).map((item, index) => (
+          <button className={`wallet-stack-card wallet-stack-${item.toLowerCase()}`} style={{ top: `${index * 25}px`, zIndex: index + 1 }} key={item} onClick={() => { setAsset(item); setScreen('Актив'); }} aria-label={`Открыть ${item}`}>
+            <span><b>{item}</b><small>{item === 'RUB' ? 'Российский рубль' : item === 'USDT' ? 'Tether' : item === 'TON' ? 'Toncoin' : 'Bitcoin'}</small></span>
+            <span><b>{hidden ? '••••' : qty(store.balances[item], item)}</b><small>{hidden ? '•••• ₽' : `≈ ${rub(store.balances[item] * prices[item])} ₽`}</small></span>
+          </button>
+        ))}
+        <button className="wallet-stack-total" onClick={() => setHidden(!hidden)} aria-label={hidden ? 'Показать баланс' : 'Скрыть баланс'}>
+          <span>Общий баланс</span><b>{hidden ? '••••••••' : `${rub(totalRub)} ₽`}</b><small>Нажмите, чтобы {hidden ? 'раскрыть' : 'скрыть'}</small>{hidden ? <EyeOff size={17} /> : <Eye size={17} />}
+        </button>
+      </div>
+      <div className="wallet-shortcuts"><button onClick={() => setScreenWithAmount('Пополнение')}>Пополнить / вывести</button><button onClick={() => setScreenWithAmount('Перевод')}>Перевод по ID</button></div>
+      <div className="section-title wallet-history-title"><div><h2>История операций</h2></div></div>
+      <ActivityList filterAsset={asset} />
       <p className="disclaimer"><ShieldCheck size={14} /> Демо-баланс хранится только в этом браузере</p>
     </>
   );
 
   const ProfilePage = () => (
     <>
-      <div className="page-heading"><div><span className="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span><h1>Профиль</h1></div><button className="icon-button" onClick={() => setToast('Уведомлений пока нет')} aria-label="Уведомления"><Bell size={18} /></button></div>
-      <div className="profile-card">
-        <div className="profile-cover"><span className="cover-orb cover-orb-one" /><span className="cover-orb cover-orb-two" /><Sparkles size={17} /></div>
-        <div className="profile-main"><span className="profile-avatar">{store.username.slice(0, 1).toUpperCase()}</span><div><b>{store.username}</b><span>Участник демо · с сегодняшнего дня</span></div><span className="profile-level"><ShieldCheck size={13} /> DEMO</span></div>
-        <button className="copy-id" onClick={copyId}><span>ID аккаунта <b>1024581</b></span>{copied ? <Check size={15} /> : <Copy size={15} />}</button>
-      </div>
-      <div className="profile-stats"><div><b>{store.deals.filter((deal) => deal.status === 'Завершена').length}</b><span>Сделок</span></div><i /><div><b>100%</b><span>Рейтинг</span></div><i /><div><b>Новичок</b><span>Статус</span></div></div>
-      <section className="section-block profile-section"><div className="section-title"><div><h2>Настройки</h2><p>Управление профилем и приложением</p></div></div>
-        <div className="settings-list">
-          <button onClick={() => setScreen('Настройки')}><span className="setting-icon setting-violet"><Settings size={17} /></span><span><b>Настройки профиля</b><small>Имя пользователя</small></span><ChevronRight size={17} /></button>
-          <button onClick={() => setToast('Демо-аккаунт защищён только локально')}><span className="setting-icon setting-green"><LockKeyhole size={17} /></span><span><b>Безопасность</b><small>Демо-режим без пароля</small></span><ChevronRight size={17} /></button>
-          <button onClick={() => setToast('Поддержка демо доступна в чате сделки')}><span className="setting-icon setting-blue"><Headphones size={17} /></span><span><b>Помощь и поддержка</b><small>Ответы на вопросы о демо</small></span><ChevronRight size={17} /></button>
-          <button onClick={() => setScreen('О приложении')}><span className="setting-icon setting-amber"><CircleHelp size={17} /></span><span><b>О приложении</b><small>Версия 1.0 · тестовая сборка</small></span><ChevronRight size={17} /></button>
+      <div className="profile-reference-card">
+        <div className="profile-reference-user">        <span className="profile-reference-avatar">{store.username.slice(0, 1).toUpperCase()}</span><div><b>{store.username}</b><button onClick={copyId}>ID 35194836 {copied ? '✓' : <Copy size={13} />}</button><small>Статус: активен</small></div><button className="icon-button" aria-label="Настройки" onClick={() => setScreen('Настройки')}><Settings size={19} /></button></div>
+        <div className="profile-metrics">
+          <div><span>Завершено сделок</span><b>{store.deals.filter((deal) => deal.status === 'Завершена').length}</b></div>
+          <div><span>Отмен</span><b>{store.deals.filter((deal) => deal.status === 'Отменена').length}</b></div>
+          <div><span>Рейтинг</span><b>100%</b></div>
+          {profileExpanded && <>
+            <div><span>Исполненные сделки за 30 дней</span><b>{store.deals.filter((deal) => deal.status === 'Завершена').length}</b></div>
+            <div><span>Высокий рейтинг</span><b>100%</b></div>
+            <div><span>Исполнение за 30 дней</span><b>{store.deals.length ? '100%' : '0%'}</b></div>
+            <div><span>Среднее время перевода</span><b>0 мин.</b></div>
+            <div><span>Подтверждённое имя</span><b>••••</b></div>
+            <div><span>Общий объём</span><b>0 USDT</b></div>
+            <div><span>Активная сессия</span><b>Это устройство</b></div>
+          </>}
         </div>
-      </section>
+        <button className="profile-expand" onClick={() => setProfileExpanded(!profileExpanded)} aria-label={profileExpanded ? 'Свернуть статистику' : 'Показать статистику'}><ChevronDown size={18} className={profileExpanded ? 'expanded' : ''} /></button>
+      </div>
+      <div className="profile-actions"><button onClick={() => setScreen('Поддержка')}>Поддержка</button><button onClick={() => setScreen('Админ-панель')}>Админ-панель</button><button onClick={() => setToast('В демо-версии нет авторизации')}>Выйти</button></div>
       <p className="disclaimer"><ShieldCheck size={14} /> Не вводите реальные пароли и платёжные данные</p>
     </>
   );
+
+  const AssetDetailScreen = () => (
+    <>
+      <Header title={asset} />
+      <div className={`asset-detail-card asset-detail-${asset.toLowerCase()}`}><span className="asset-detail-symbol">{asset === 'BTC' ? '₿' : asset === 'TON' ? '◆' : asset === 'RUB' ? '₽' : '₮'}</span><b>{hidden ? '••••' : qty(store.balances[asset], asset)} <small>{asset}</small></b><span>≈ {hidden ? '•••• ₽' : `${rub(store.balances[asset] * prices[asset])} ₽`}</span><small>VADIM · ДЕМО</small></div>
+      <div className="asset-detail-facts"><div><span>Доступно</span><b>{hidden ? '••••' : `${qty(store.balances[asset], asset)} ${asset}`}</b></div><div><span>В сделках</span><b>0 {asset}</b></div><div><span>Курс</span><b>{rub(prices[asset])} ₽</b></div><div><span>Доля в портфеле</span><b>{totalRub ? `${rub(store.balances[asset] * prices[asset] / totalRub * 100)}%` : '0%'}</b></div></div>
+      <div className="wallet-shortcuts"><button onClick={() => setScreenWithAmount('Пополнение')}>Пополнить</button><button onClick={() => setScreenWithAmount('Перевод')}>Перевод</button></div>
+      <div className="section-title wallet-history-title"><div><h2>История</h2></div></div>
+      <ActivityList />
+    </>
+  );
+
+  const SupportScreen = () => <><Header title="Поддержка" /><div className="support-panel"><button className="primary-button" onClick={() => setToast('Создание обращения появится в следующих версиях')}>Новое обращение</button><h2>Мои обращения</h2><div>Обращений нет.</div></div></>;
+
+  const AdminScreen = () => <><Header title="Админ-панель" /><h2 className="admin-heading">Админ-панель (тестовые данные)</h2><div className="admin-stats">{[['Пользователей', '1'], ['Сделок всего', String(store.deals.length)], ['Завершённых', String(store.deals.filter((deal) => deal.status === 'Завершена').length)], ['Отменённых', String(store.deals.filter((deal) => deal.status === 'Отменена').length)], ['Открытых споров', '0'], ['Обращений', '0'], ['Сверка журнала операций', 'сходится']].map(([label, value]) => <div key={label}><span>{label}</span><b>{value}</b></div>)}</div><input className="admin-search" value={adminSearch} onChange={(event) => setAdminSearch(event.target.value)} placeholder="Найти пользователя по ID" aria-label="Найти пользователя по ID" />{adminSearch && <div className="admin-search-result">{adminSearch === '35194836' ? `${store.username} · ID 35194836 · активен` : 'Пользователь не найден'}</div>}<h2 className="admin-heading">Споры</h2><div className="admin-empty">Споров нет.</div><h2 className="admin-heading">Журнал действий</h2><div className="admin-log">{store.activities.slice(0, 5).map((activity) => <div key={activity.id}><span>{activity.title}</span><small>{activity.date}</small></div>)}</div><button className="profile-action-button" onClick={() => { setStore({ ...initialStore, balances: { ...initialStore.balances }, activities: [...initialStore.activities], deals: [] }); setToast('Демо-данные сброшены'); }}>Сбросить демо-данные</button></>;
 
   const TradeForm = () => {
     const offer = offers[selectedOffer];
@@ -461,6 +479,9 @@ function App() {
     if (screen === 'Пополнение') return <CreditScreen />;
     if (screen === 'Настройки') return <SettingsScreen />;
     if (screen === 'О приложении') return <AboutScreen />;
+    if (screen === 'Актив') return <AssetDetailScreen />;
+    if (screen === 'Поддержка') return <SupportScreen />;
+    if (screen === 'Админ-панель') return <AdminScreen />;
     if (screen) return <><Header title={screen} /><div className="empty-state large-empty"><span className="empty-icon"><CircleHelp size={21} /></span><b>Раздел появится позже</b><button className="primary-button" onClick={closeScreen}>Понятно <Check size={16} /></button></div></>;
     if (tab === 'Главная') return <HomePage />;
     if (tab === 'P2P') return <P2PPage />;
@@ -474,9 +495,8 @@ function App() {
       <div className="ambient ambient-one" /><div className="ambient ambient-two" />
       <div className="app-content">
         <div className="system-bar"><span>9:41</span><span className="system-symbols"><i className="signal-icon" /><i className="wifi-icon" /><i className="battery-icon" /></span></div>
-        {!screen && tab === 'Главная' && <header className="home-header"><button className="brand-chip" onClick={() => setTab('Профиль')}><span className="brand-mark">V</span><span><b>Vesta</b><small>Добро пожаловать</small></span></button><button className="icon-button notification-button" onClick={() => setToast('Новых уведомлений нет')} aria-label="Уведомления"><Bell size={19} /><i /></button></header>}
         <main key={screen || tab} className={`main-content ${screen ? 'screen-content' : ''}`}>{content()}</main>
-        {!screen && <Nav />}
+        {(!screen || ['Поддержка', 'Админ-панель', 'Актив', 'Настройки'].includes(screen)) && <Nav />}
         {success && <div className="success-overlay"><section className={`success-sheet success-${success.kind}`} role="dialog" aria-modal="true" aria-labelledby="success-title">
           <button className="success-close" aria-label="Закрыть сообщение" onClick={() => setSuccess(null)}><X size={17} /></button>
           <div className="success-visual"><span className="success-orbit orbit-one" /><span className="success-orbit orbit-two" /><span className="success-check"><CheckCheck size={30} /></span><span className="success-spark spark-one" /><span className="success-spark spark-two" /><span className="success-spark spark-three" /><span className="success-spark spark-four" /></div>

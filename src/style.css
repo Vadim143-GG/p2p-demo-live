@@ -461,3 +461,193 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Visual direction from the supplied iPhone references */
+:root {
+  --bg: #000;
+  --panel: #111;
+  --panel-soft: #151515;
+  --line: rgba(255, 255, 255, .14);
+  --muted: #9298a3;
+  --muted-2: #a6acb6;
+  --blue: #82b5ff;
+}
+html, body { background: #000; }
+.app-shell { background: radial-gradient(ellipse 500px 220px at 52% 0, rgba(20, 42, 99, .52), transparent 85%), #000; }
+.app-content { background: transparent; }
+.ambient { display: none; }
+.system-bar { height: 47px; padding-right: 8px; padding-left: 8px; font-size: 14px; }
+.main-content { animation-duration: .24s; }
+.page-heading { min-height: 62px; }
+.page-heading h1 { font-size: 25px; }
+.section-title h2, .chat-heading h2 { font-size: 17px; }
+
+.home-user-row { height: 58px; display: flex; justify-content: space-between; align-items: center; }
+.home-avatar, .profile-reference-avatar { display: grid; place-items: center; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; color: #101114; background: linear-gradient(145deg, #d4d8de, #707986); font-weight: 650; }
+.home-avatar { width: 40px; height: 40px; font-size: 23px; }
+.home-user-row .icon-button { border-radius: 50%; background: #111; }
+.home-total-card, .home-active-deals > div, .my-listings > div, .support-panel > div, .admin-empty {
+  border: 1px solid rgba(255,255,255,.17);
+  border-radius: 24px;
+  background: linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.025) 50%, rgba(255,255,255,.012)), #080808;
+  box-shadow: inset 0 1px rgba(255,255,255,.055);
+}
+.home-total-card { margin-top: 11px; padding: 18px 16px; }
+.home-total-card > div, .home-total-card footer { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 13px; }
+.home-total-card > div button { padding: 2px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); }
+.home-total-card > b { margin: 8px 0 13px; display: block; font-size: clamp(31px, 8vw, 39px); line-height: 1.08; letter-spacing: -1px; font-variant-numeric: tabular-nums; }
+.home-total-card footer { font-size: 12px; }
+.home-active-deals { margin-top: 21px; }
+.home-active-deals h2 { margin: 0 3px 10px; font-size: 18px; font-weight: 570; }
+.home-active-deals > div:not(.deal-list) { min-height: 55px; padding: 16px; display: flex; align-items: center; color: var(--muted); font-size: 14px; }
+.home-active-deals .deal-list { display: grid; gap: 9px; }
+
+.trade-switch { height: 46px; padding: 4px; border: 0; border-radius: 28px; background: #101010; }
+.trade-switch button { border-radius: 24px; font-size: 13px; }
+.trade-switch button.selected, .trade-switch button.selected.sell { color: #f5f5f7; background: #303030; box-shadow: none; }
+.market-toolbar { margin: 10px 0 12px; }
+.asset-select, .search-box { height: 41px; border-radius: 24px; border-color: rgba(255,255,255,.2); background: #121212; font-size: 12px; }
+.market-caption { margin: 18px 3px 9px; color: #e5e5e8; font-size: 12px; }
+.offer-list { gap: 10px; }
+.offer-card { padding: 14px 13px 12px; border-color: rgba(255,255,255,.18); border-radius: 23px; background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.018) 55%, rgba(255,255,255,.012)), #090909; box-shadow: inset 0 1px rgba(255,255,255,.05); }
+.offer-reference-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.offer-reference-top > b { font-size: 13px; font-weight: 590; }
+.offer-reference-top > span { color: var(--muted); font-size: 11px; white-space: nowrap; }
+.offer-price-row { margin: 10px 0 8px; }
+.offer-price-row > div { gap: 4px; }
+.offer-price-row > div > strong { font-size: 29px; letter-spacing: -.7px; }
+.offer-price-row > div > small { color: var(--muted); font-size: 12px; }
+.offer-button { width: 100%; min-height: 41px; border-radius: 24px; color: #070707; background: #f7f7f8; font-size: 14px; font-weight: 560; box-shadow: 0 6px 16px rgba(255,255,255,.08); }
+.offer-button.sell-button { color: #070707; background: #f7f7f8; }
+.create-listing-button, .profile-action-button { width: 100%; min-height: 45px; margin-top: 11px; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; color: #f2f2f4; background: #111; font-size: 14px; }
+.my-listings { margin-top: 14px; }
+.my-listings h2 { margin: 0 2px 8px; font-size: 16px; font-weight: 560; }
+.my-listings > div { min-height: 47px; padding: 13px; color: var(--muted); font-size: 13px; }
+.market-disclaimer { margin: 12px 4px 0; }
+
+.wallet-heading { justify-content: center; min-height: 39px; margin-bottom: 9px; text-align: center; }
+.wallet-heading .eyebrow { display: none; }
+.wallet-heading h1 { margin: 0; font-size: 19px; font-weight: 500; color: #898b90; }
+.wallet-stack { height: 226px; margin: 0 -2px; position: relative; }
+.wallet-stack-card { height: 151px; padding: 12px; position: absolute; left: 8px; right: 8px; display: flex; align-items: flex-start; justify-content: space-between; border: 1px solid rgba(255,255,255,.7); border-radius: 18px; color: #f6f7fb; text-align: left; box-shadow: inset 0 1px rgba(255,255,255,.48), 0 6px 18px rgba(0,0,0,.2); overflow: hidden; }
+.wallet-stack-card > span { display: grid; gap: 3px; }
+.wallet-stack-card > span:last-child { text-align: right; }
+.wallet-stack-card b { font-size: 12px; }
+.wallet-stack-card small { color: rgba(255,255,255,.74); font-size: 9px; }
+.wallet-stack-btc { background: linear-gradient(125deg, #b49367, #e0cda8 48%, #91734f); }
+.wallet-stack-rub { background: linear-gradient(125deg, #6877ae, #91a1d7 52%, #536391); }
+.wallet-stack-ton { background: linear-gradient(125deg, #638ba5, #a1bfce 53%, #58798d); }
+.wallet-stack-usdt { background: linear-gradient(125deg, #478c7d, #83c4b5 53%, #3c7e72); }
+.wallet-stack-total { height: 127px; padding: 18px 12px 12px; position: absolute; z-index: 6; top: 96px; right: 0; left: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 1px dashed rgba(234,255,246,.49); border-radius: 25px; color: #f6f8f8; background: linear-gradient(145deg, rgba(40,65,58,.96), rgba(30,52,47,.96)); box-shadow: 0 9px 24px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.12); }
+.wallet-stack-total > span, .wallet-stack-total > small { color: rgba(230,239,235,.58); font-size: 10px; }
+.wallet-stack-total > b { font-size: 25px; font-weight: 660; letter-spacing: -.5px; }
+.wallet-stack-total > svg { color: rgba(232,242,237,.65); }
+.wallet-shortcuts { margin: 11px 0 14px; gap: 8px; }
+.wallet-shortcuts button { min-height: 39px; border-radius: 24px; border-color: rgba(255,255,255,.18); color: #f2f2f4; background: #101010; font-size: 11px; }
+.wallet-shortcuts button:first-child { border-color: rgba(255,255,255,.18); color: #f2f2f4; background: #101010; }
+.wallet-history-title { min-height: 31px; margin: 4px 0 6px; justify-content: center; text-align: center; }
+.wallet-history-title h2 { font-size: 14px; font-weight: 540; }
+.activity-list { padding: 0 9px; border-color: rgba(255,255,255,.16); border-radius: 22px; background: #080808; }
+.activity-row { min-height: 48px; gap: 8px; }
+.activity-icon { width: 30px; height: 30px; border: 1px solid rgba(255,255,255,.09); border-radius: 10px; color: #e9e9eb; background: #222; }
+.activity-icon.incoming { color: #e9e9eb; background: #222; }
+.activity-text b { font-size: 11px; font-weight: 530; }
+.activity-text small { font-size: 9px; }
+.activity-amount, .activity-amount.positive { color: #8fe0ac; font-size: 10px; }
+.asset-detail-card { min-height: 190px; padding: 16px; position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; overflow: hidden; border: 1px solid rgba(255,255,255,.65); border-radius: 22px; color: white; box-shadow: inset 0 1px rgba(255,255,255,.36); }
+.asset-detail-usdt { background: linear-gradient(130deg, #56b9aa, #75c6b7 58%, #398f82); }
+.asset-detail-ton { background: linear-gradient(130deg, #5785a4, #8ab1c9 58%, #3e6985); }
+.asset-detail-btc { background: linear-gradient(130deg, #a9753d, #d6aa72 58%, #8c5c31); }
+.asset-detail-rub { background: linear-gradient(130deg, #5b6da8, #8c9bc9 58%, #455683); }
+.asset-detail-symbol { font-size: 16px; opacity: .75; }
+.asset-detail-card > b { font-size: 31px; }
+.asset-detail-card > b > small { font-size: 14px; }
+.asset-detail-card > span:nth-of-type(2) { font-size: 12px; }
+.asset-detail-card > small { font-size: 10px; letter-spacing: 1.5px; }
+.asset-detail-facts { margin-top: 12px; padding: 4px 11px; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; background: #080808; }
+.asset-detail-facts > div { min-height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 11px; }
+.asset-detail-facts > div:last-child { border-bottom: 0; }
+.asset-detail-facts > div > span { color: var(--muted); }
+.asset-detail-facts > div > b { font-size: 11px; }
+
+.profile-reference-card { padding: 12px; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; background: linear-gradient(145deg, rgba(255,255,255,.065), rgba(255,255,255,.015)), #090909; }
+.profile-reference-user { display: flex; align-items: center; gap: 10px; }
+.profile-reference-avatar { width: 52px; height: 52px; flex: 0 0 auto; font-size: 25px; }
+.profile-reference-user > div { min-width: 0; flex: 1; display: grid; gap: 3px; }
+.profile-reference-user > div > b { font-size: 17px; }
+.profile-reference-user > div > button { width: fit-content; padding: 0; display: flex; align-items: center; gap: 5px; border: 0; color: var(--muted); background: none; font-size: 11px; }
+.profile-reference-user > div > small { color: #8bd7ad; font-size: 11px; }
+.profile-reference-user > .icon-button { border-radius: 50%; }
+.profile-metrics { margin-top: 8px; }
+.profile-metrics > div { min-height: 37px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.075); font-size: 12px; }
+.profile-metrics > div:last-child { border-bottom: 0; }
+.profile-metrics > div > span { color: var(--muted); }
+.profile-metrics > div > b { text-align: right; font-size: 13px; font-weight: 620; }
+.profile-expand { width: 100%; height: 27px; display: grid; place-items: center; border: 0; color: var(--muted); background: transparent; }
+.profile-expand svg { transition: transform .2s ease; }
+.profile-expand svg.expanded { transform: rotate(180deg); }
+.profile-actions { display: grid; gap: 9px; margin-top: 12px; }
+.profile-actions button { min-height: 46px; border: 1px solid rgba(255,255,255,.18); border-radius: 25px; color: #f6f6f7; background: #111; font-size: 15px; }
+.profile-actions button:active, .create-listing-button:active, .profile-action-button:active { transform: scale(.99); background: #1b1b1b; }
+.profile-reference-card + .disclaimer { margin-top: 12px; }
+.screen-header { grid-template-columns: 42px 1fr 42px; }
+.screen-header > .icon-button { border-radius: 50%; background: rgba(255,255,255,.09); }
+.screen-header > h1 { font-size: 17px; }
+
+.deal-analytics { height: 226px; margin: 0 -20px 18px; padding: 12px 11px 0; overflow: hidden; position: relative; background: linear-gradient(155deg, #769bff 0%, #8073ed 44%, #492c83 100%); }
+.deal-analytics:after { content: ""; height: 2px; position: absolute; right: 0; bottom: 0; left: 0; background: linear-gradient(90deg, #2ce197, #69e8ad); box-shadow: 0 0 18px rgba(44,225,151,.7); }
+.analytics-controls { display: flex; justify-content: space-between; }
+.analytics-controls button { min-height: 27px; padding: 0 10px; display: flex; align-items: center; gap: 4px; border: 1px solid rgba(255,255,255,.32); border-radius: 15px; color: #f4f4ff; background: rgba(255,255,255,.15); font-size: 10px; }
+.analytics-total { margin-top: 29px; color: #ecebff; font-size: 45px; font-weight: 560; text-align: center; }
+.analytics-growth { margin-top: 1px; color: #4df394; font-size: 13px; font-weight: 650; text-align: center; }
+.analytics-growth span { color: rgba(255,255,255,.72); font-weight: 450; }
+.deal-analytics svg { width: calc(100% + 22px); height: 82px; position: absolute; right: -11px; bottom: 0; opacity: .5; }
+.deal-quick-actions { margin: 0 0 18px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+.deal-quick-actions button { min-height: 37px; border: 1px solid rgba(255,255,255,.13); border-radius: 22px; color: #f3f3f5; background: #121212; font-size: 11px; }
+.deal-activity-ticker { margin: 0 -2px 12px; overflow: hidden; color: var(--muted); font-size: 10px; white-space: nowrap; }
+.deal-activity-ticker b { color: #c7cbd1; font-weight: 500; }
+.deal-activity-ticker span { color: #92b8ff; }
+.deal-activity-ticker strong { color: #f08080; font-weight: 550; }
+.filter-tabs { min-height: 39px; margin: 0 0 8px; padding: 3px; border: 0; border-radius: 14px; background: #111; }
+.filter-tabs button { border-radius: 11px; font-size: 11px; }
+.filter-tabs button.selected { color: #f5f5f5; background: #292929; }
+.deals-empty { min-height: 46px; padding: 13px; border: 1px solid rgba(255,255,255,.16); border-radius: 24px; color: var(--muted); background: #090909; font-size: 12px; }
+
+.primary-button { min-height: 46px; border-radius: 28px; color: #080808; background: #f7f7f8; font-size: 14px; font-weight: 560; box-shadow: 0 8px 22px rgba(255,255,255,.08); }
+.wide-button { min-height: 49px; }
+.trade-switch, .market-toolbar, .offer-card, .wallet-stack-card, .profile-reference-card, .home-total-card { animation: card-in .3s both; }
+.settings-form .text-input-wrap, .amount-input-wrap, .search-box, .admin-search { border-color: rgba(255,255,255,.15); border-radius: 18px; background: #181818; }
+.support-panel { padding-top: 2px; }
+.support-panel .primary-button { width: 100%; min-height: 55px; font-size: 16px; }
+.support-panel h2 { margin: 24px 3px 12px; font-size: 17px; font-weight: 550; }
+.support-panel > div, .admin-empty { min-height: 60px; padding: 17px; color: var(--muted); font-size: 14px; }
+.admin-heading { margin: 15px 2px 9px; font-size: 14px; font-weight: 550; }
+.admin-stats { padding: 5px 12px; border: 1px solid rgba(255,255,255,.17); border-radius: 24px; background: #090909; }
+.admin-stats > div { min-height: 34px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid rgba(255,255,255,.07); font-size: 12px; }
+.admin-stats > div:last-child { border-bottom: 0; }
+.admin-stats > div > b { font-size: 13px; }
+.admin-stats > div:last-child > b { color: #8bd7ad; }
+.admin-search { width: 100%; height: 43px; margin-top: 11px; padding: 0 12px; border: 1px solid rgba(255,255,255,.12); color: #f4f4f6; font-size: 13px; }
+.admin-search::placeholder { color: var(--muted); }
+.admin-log { display: grid; gap: 8px; }
+.admin-log > div { min-height: 49px; padding: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 22px; background: #090909; font-size: 11px; }
+.admin-log small { flex: 0 0 auto; color: var(--muted); font-size: 10px; }
+.profile-action-button { margin-bottom: 16px; }
+
+.bottom-nav { height: 60px; bottom: max(8px, var(--safe-bottom)); border-color: rgba(255,255,255,.2); border-radius: 32px; background: rgba(19,20,23,.91); box-shadow: 0 11px 32px rgba(0,0,0,.55), inset 0 1px rgba(255,255,255,.05); }
+.nav-item { min-height: 52px; min-width: 52px; gap: 2px; color: #9298a3; font-size: 9px; }
+.nav-icon { width: 30px; height: 27px; }
+.nav-item.active { color: #7db5ff; }
+.nav-item.active .nav-icon { width: 58px; height: 58px; margin: -12px 0 -7px; border: 1px solid rgba(255,255,255,.27); border-radius: 50%; background: #262830; box-shadow: 0 0 0 1px rgba(255,255,255,.06), 0 5px 15px rgba(0,0,0,.25); }
+.nav-item.active svg { filter: none; }
+.app-content { padding-bottom: calc(90px + var(--safe-bottom)); }
+
+@media (min-width: 600px) {
+  .deal-analytics { margin-right: -20px; margin-left: -20px; }
+}
+@media (max-width: 360px) {
+  .offer-reference-top > span { font-size: 10px; }
+  .wallet-stack { height: 217px; }
+  .wallet-stack-total { top: 91px; }
+  .deal-analytics { margin-right: -15px; margin-left: -15px; }
+}
